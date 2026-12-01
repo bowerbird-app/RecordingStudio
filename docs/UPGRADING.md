@@ -4,6 +4,8 @@
 
 No migration.
 
+Development and the dummy app lock `websocket-driver` 0.9.2 and `websocket-extensions` 0.3.0. That clears GHSA-pf93-24xc-xgxc in `websocket-driver` 0.8.2. A host lock still on 0.8.x should take the same bump. The engine does not call `websocket-driver` directly.
+
 The default layout `<html>` now sets `lang` and `dir`. `lang` is `I18n.locale` in BCP 47 form: underscores become hyphens, so `pt_BR` renders `pt-BR`. `dir` comes from the locale key `recording_studio.direction`. English ships `ltr`. The only accepted values are `ltr`, `rtl`, and `auto`. A missing key or any other value renders `ltr`. `data-theme` stays `rounded`.
 
 `recording_studio_html_attributes` returns that attribute string. Controllers that call `recording_studio_layout` already include `RecordingStudio::LayoutHelper`. A host layout that should match includes the helper and uses the same call:

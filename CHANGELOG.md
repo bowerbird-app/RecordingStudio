@@ -11,9 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * The default layout `<html>` sets `lang` from `I18n.locale` in BCP 47 form (`pt_BR` becomes `pt-BR`) and `dir` from `recording_studio.direction`. `recording_studio_html_attributes` returns those attributes plus `data-theme="rounded"`. Allowed directions are `ltr`, `rtl`, and `auto`. A missing key or any other value is `ltr`. English ships `recording_studio.direction: ltr`.
 
+### Fixed
+
+* Development and dummy lockfiles update `websocket-driver` to 0.9.2 and `websocket-extensions` to 0.3.0. That clears GHSA-pf93-24xc-xgxc in `websocket-driver` 0.8.2.
+
 ### Upgrade notes
 
 - No migration. `data-theme="rounded"` is unchanged.
+- Hosts that lock `websocket-driver` 0.8.x should move to 0.9.2. The engine does not call it directly.
 - A host layout that should match calls `recording_studio_html_attributes`. Include `helper RecordingStudio::LayoutHelper` on that controller. `recording_studio_layout` already includes the helper.
 - Set `recording_studio.direction` to `rtl` or `auto` in a locale file when that language is not left to right.
 - See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7100).
