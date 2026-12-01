@@ -13,7 +13,7 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "Default Layout Demo"
-    assert_select "html[data-theme=rounded] body[data-recording-studio-default-layout=true]", count: 1
+    assert_select "html[lang=en][dir=ltr][data-theme=rounded] body[data-recording-studio-default-layout=true]", count: 1
     assert_select "body[data-theme]", count: 0
     assert_select "meta[name='recording-studio-demo'][content='default-layout']", count: 1
     assert_select "[data-fp-page-layout-width=default][data-fp-page-layout-top-nav-width=content]", count: 1
@@ -35,6 +35,25 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, "Close demo"
     assert_includes @response.body, "Create workspace"
     assert_not_includes @response.body, "flat-pack--sidebar-group"
+  end
+
+  test "default layout writes a non-english locale as a bcp 47 lang" do
+    with_html_locale(:pt_BR) do
+      get layout_demo_path, headers: modern_headers
+    end
+
+    assert_response :success
+    assert_select "html[lang=pt-BR][dir=ltr][data-theme=rounded]", count: 1
+  end
+
+  test "default layout sets dir from recording_studio.direction" do
+    with_html_locale(:ar) do
+      I18n.backend.store_translations(:ar, recording_studio: { direction: "rtl" })
+      get layout_demo_path, headers: modern_headers
+    end
+
+    assert_response :success
+    assert_select "html[lang=ar][dir=rtl][data-theme=rounded]", count: 1
   end
 
   test "show keeps the back row as the only left child" do
@@ -85,7 +104,7 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
       'alt: ""', 'decoding: "async"', 'fetchpriority: "low"',
       "FlatPack::TopNav::Component", "FlatPack::PageTitle::Component", "FlatPack::Flash::Component",
       "flat_pack/variables", "flat_pack/application", "flat_pack/rich_text",
-      "<html data-theme=\"rounded\">"
+      "<html <%= recording_studio_html_attributes %>>"
     ]
     kept.each { |snippet| assert_includes source, snippet }
     refute_includes source, "PageNavRoleStyles::SOLID"
@@ -119,7 +138,7 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
     assert_includes host_shell, "flat_pack/variables"
     assert_includes host_shell, "flat_pack/application"
     assert_includes host_shell, "page_nav_button_group"
-    assert_includes host_shell, "<html data-theme=\"rounded\">"
+    assert_includes host_shell, "<html <%= recording_studio_html_attributes %>>"
     assert host_shell.index("flat_pack/variables") < host_shell.index("flat_pack/application")
     assert host_shell.index("flat_pack/rich_text") < host_shell.index('stylesheet_link_tag "tailwind"')
     refute_match(/<body[^>]*data-theme/, host_shell)
@@ -303,6 +322,15 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def with_html_locale(locale, &)
+    previous_locales = I18n.available_locales
+    I18n.available_locales = (previous_locales + [locale]).uniq
+    I18n.with_locale(locale, &)
+  ensure
+    I18n.available_locales = previous_locales
+    I18n.reload!
+  end
 
   def default_layout_source
     File.read(RecordingStudio::Engine.root.join("app/views/recording_studio/shared/_default_layout.html.erb"))

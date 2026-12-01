@@ -1,5 +1,7 @@
 en:
   recording_studio:
+    # Text direction for <html dir>. Allowed values: ltr, rtl, auto. Anything else renders as ltr.
+    direction: ltr
     core:
       navigation:
         back: "Back"

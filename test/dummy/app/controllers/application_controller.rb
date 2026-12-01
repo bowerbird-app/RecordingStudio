@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::Base
+  helper RecordingStudio::LayoutHelper
+
   allow_browser versions: :modern
 
   stale_when_importmap_changes if respond_to?(:stale_when_importmap_changes)

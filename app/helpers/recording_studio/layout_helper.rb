@@ -49,7 +49,25 @@ module RecordingStudio
       nil
     end
 
+    # lang is I18n.locale in BCP 47 form (pt_BR becomes pt-BR).
+    # dir is recording_studio.direction. Only ltr, rtl, and auto are kept.
+    # A missing key or any other value is ltr. data-theme stays rounded.
+    def recording_studio_html_attributes
+      tag.attributes(
+        lang: I18n.locale.to_s.tr("_", "-"),
+        dir: recording_studio_html_direction,
+        data: { theme: "rounded" }
+      )
+    end
+
     private
+
+    def recording_studio_html_direction
+      return "ltr" unless I18n.exists?("recording_studio.direction")
+
+      direction = I18n.t("recording_studio.direction").to_s.strip
+      %w[ltr rtl auto].include?(direction) ? direction : "ltr"
+    end
 
     def background_image_source(url)
       case url

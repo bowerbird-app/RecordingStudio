@@ -18,7 +18,7 @@ class PageNavDemoTest < ActionDispatch::IntegrationTest
     assert_select ".fp-button-group-menu__panel a[href='#{workspaces_path}']", text: "Workspaces", count: 1
     assert_select ".fp-button-group-menu__row a[href='#{layout_demo_path}']", text: "Layout Demo", count: 1
     assert_select "link[rel=stylesheet][href*='flat_pack/application']", minimum: 1
-    assert_select "html[data-theme=rounded]", count: 1
+    assert_select "html[lang=en][dir=ltr][data-theme=rounded]", count: 1
     assert_select "body[data-theme]", count: 0
     assert_select "a.fp-skip-link[href='#main']", count: 1
     assert_select "main#main.fp-layout-content", count: 1
