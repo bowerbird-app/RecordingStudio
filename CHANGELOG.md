@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.10.0] - 2026-12-01
+
+### Added
+
+* The default layout `<html>` sets `lang` from `I18n.locale` in BCP 47 form (`pt_BR` becomes `pt-BR`) and `dir` from `recording_studio.direction`. `recording_studio_html_attributes` returns those attributes plus `data-theme="rounded"`. Allowed directions are `ltr`, `rtl`, and `auto`. A missing key or any other value is `ltr`. English ships `recording_studio.direction: ltr`.
+
+### Upgrade notes
+
+- No migration. `data-theme="rounded"` is unchanged.
+- A host layout that should match calls `recording_studio_html_attributes`. Include `helper RecordingStudio::LayoutHelper` on that controller. `recording_studio_layout` already includes the helper.
+- Set `recording_studio.direction` to `rtl` or `auto` in a locale file when that language is not left to right.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7100).
+
 ## [7.9.1] - 2026-11-23
 
 ### Fixed
@@ -1167,6 +1180,7 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
+[7.10.0]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.9.1...v7.10.0
 [7.9.1]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.9.0...v7.9.1
 [7.9.0]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.8.0...v7.9.0
 [7.8.0]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.7.2...v7.8.0

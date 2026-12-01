@@ -61,7 +61,7 @@ right-side HTML sit on the right.
   messages in the page. Inline mode stacks them with `FlatPack::Flash`
   `as: :alert` above the title. A `Grid` `gap: :lg` separates that stack,
   the title, and the page. An empty flash renders neither.
-- `data-theme="rounded"` on `<html>`.
+- `<html>` `lang` from `I18n.locale` in BCP 47 form (`pt_BR` becomes `pt-BR`), `dir` from `recording_studio.direction` (`ltr`, `rtl`, or `auto`; anything else is `ltr`), and `data-theme="rounded"`. `recording_studio_html_attributes` returns those attributes. English ships `recording_studio.direction: ltr`.
 - Document title and site-name fallback from
   `RecordingStudio.configuration.app_name`.
 
@@ -205,6 +205,8 @@ and close. `recording_studio_page_nav_left` is the custom left-side slot.
 | --- | --- |
 | Document title | `content_for(:title)` → `RecordingStudio.configuration.app_name` → `"CHANGE_APP_NAME_IN_DEFAULT_LAYOUT"` |
 | Visible title | `FlatPack::PageTitle` when `:title` is present. `:subtitle` is optional. |
+| Language | `lang` from `I18n.locale` in BCP 47 form. `pt_BR` renders `pt-BR`. |
+| Direction | `dir` from `recording_studio.direction`. Allowed values are `ltr`, `rtl`, and `auto`. A missing key or any other value is `ltr`. English ships `ltr`. |
 | Theme | `data-theme="rounded"` |
 | Description | Omitted when blank |
 | Background | Omitted when `:background_image` is blank or `"false"`. `"true"` and `"default"` use `configuration.default_background_image`. Any other value is one decorative image in `layout.background` (`decoding="async"`, `fetchpriority="low"`, no `loading`). |

@@ -1305,7 +1305,7 @@ RecordingStudio ships one public layout:
 - `recording_studio/default_layout` — `FlatPack::PageLayout` with back, close, and page actions
 
 The public file wraps `app/views/recording_studio/shared/_default_layout.html.erb`.
-It does not assume a sidebar or a page kind. `<html>` is `data-theme="rounded"`.
+It does not assume a sidebar or a page kind. `<html>` sets `lang` from `I18n.locale` in BCP 47 form (`pt_BR` becomes `pt-BR`), `dir` from `recording_studio.direction` (`ltr`, `rtl`, or `auto`; anything else is `ltr`), and `data-theme="rounded"`. English ships `recording_studio.direction: ltr`. `recording_studio_html_attributes` returns those attributes.
 
 Give each gem surface its own setting, defaulting to `nil`, and its own base
 controller:

@@ -14,7 +14,7 @@ class WorkspacesControllerTest < ActionDispatch::IntegrationTest
     get workspaces_path, headers: modern_headers
 
     assert_response :success
-    assert_select "html[data-theme=rounded] body[data-recording-studio-default-layout=true]", count: 1
+    assert_select "html[lang=en][dir=ltr][data-theme=rounded] body[data-recording-studio-default-layout=true]", count: 1
     assert_select "body[data-theme]", count: 0
     assert_select "header nav[aria-label='Page navigation']", count: 1
     assert_round_default "nav button[aria-label='Go back']"

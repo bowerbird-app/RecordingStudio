@@ -860,6 +860,12 @@ Public layout:
 
 - `recording_studio/default_layout` — page shell (see `docs/layouts/default_layout.md`)
 
+### Document element
+
+| Method | Takes | Returns | Why it exists |
+| --- | --- | --- | --- |
+| `recording_studio_html_attributes` | nothing | HTML-safe attribute string | `lang` from `I18n.locale` in BCP 47 form (`pt_BR` becomes `pt-BR`), `dir` from `recording_studio.direction`, and `data-theme="rounded"`. Allowed directions are `ltr`, `rtl`, and `auto`. A missing key or any other value is `ltr`. |
+
 ### Head and SEO
 
 | Method | Takes | Returns | Why it exists |
@@ -920,7 +926,7 @@ button group second, as siblings in TopNav's right section
 The back row, `:page_nav_left`, the button group, or `:page_nav_right` each
 draw the top nav.
 Pass `round: true, style: :default` to `flat_pack_page_nav` so back and close are
-round buttons with `data-fp-style="default"`. `<html>` is `data-theme="rounded"`.
+round buttons with `data-fp-style="default"`. `<html>` uses `recording_studio_html_attributes`: `lang` from `I18n.locale` in BCP 47 form, `dir` from `recording_studio.direction` (`ltr`, `rtl`, or `auto`; otherwise `ltr`), and `data-theme="rounded"`.
 
 ### Example
 

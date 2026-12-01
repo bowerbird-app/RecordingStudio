@@ -80,4 +80,49 @@ class LayoutHelperTest < ActionView::TestCase
     assert_nil result
     assert_predicate content_for(:flash_style), :blank?
   end
+
+  def test_recording_studio_html_attributes_for_the_default_locale
+    I18n.with_locale(:en) do
+      attributes = recording_studio_html_attributes
+
+      assert_includes attributes, 'lang="en"'
+      assert_includes attributes, 'dir="ltr"'
+      assert_includes attributes, 'data-theme="rounded"'
+    end
+  end
+
+  def test_recording_studio_html_attributes_writes_bcp47_lang
+    with_html_locale(:pt_BR) do
+      assert_includes recording_studio_html_attributes, 'lang="pt-BR"'
+      assert_includes recording_studio_html_attributes, 'dir="ltr"'
+    end
+
+    with_html_locale(:"pt-BR") do
+      assert_includes recording_studio_html_attributes, 'lang="pt-BR"'
+    end
+  end
+
+  def test_recording_studio_html_attributes_keeps_only_ltr_rtl_and_auto
+    with_html_locale(:ar) do
+      I18n.backend.store_translations(:ar, recording_studio: { direction: "rtl" })
+      assert_includes recording_studio_html_attributes, 'dir="rtl"'
+
+      I18n.backend.store_translations(:ar, recording_studio: { direction: "auto" })
+      assert_includes recording_studio_html_attributes, 'dir="auto"'
+
+      I18n.backend.store_translations(:ar, recording_studio: { direction: "sideways" })
+      assert_includes recording_studio_html_attributes, 'dir="ltr"'
+    end
+  end
+
+  private
+
+  def with_html_locale(locale, &)
+    previous_locales = I18n.available_locales
+    I18n.available_locales = (previous_locales + [locale]).uniq
+    I18n.with_locale(locale, &)
+  ensure
+    I18n.available_locales = previous_locales
+    I18n.reload!
+  end
 end

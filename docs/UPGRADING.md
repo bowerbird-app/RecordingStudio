@@ -1,5 +1,31 @@
 # Upgrade Guide
 
+## Upgrading To 7.10.0
+
+No migration.
+
+The default layout `<html>` now sets `lang` and `dir`. `lang` is `I18n.locale` in BCP 47 form: underscores become hyphens, so `pt_BR` renders `pt-BR`. `dir` comes from the locale key `recording_studio.direction`. English ships `ltr`. The only accepted values are `ltr`, `rtl`, and `auto`. A missing key or any other value renders `ltr`. `data-theme` stays `rounded`.
+
+`recording_studio_html_attributes` returns that attribute string. Controllers that call `recording_studio_layout` already include `RecordingStudio::LayoutHelper`. A host layout that should match includes the helper and uses the same call:
+
+```ruby
+class ApplicationController < ActionController::Base
+  helper RecordingStudio::LayoutHelper
+end
+```
+
+```erb
+<html <%= recording_studio_html_attributes %>>
+```
+
+To render a locale right to left, set the key in that locale file:
+
+```yaml
+ar:
+  recording_studio:
+    direction: rtl
+```
+
 ## Upgrading To 7.9.1
 
 No migration.
