@@ -11,7 +11,7 @@ module RecordingStudio
 
         ids = RecordingStudio::Tree.descendant_ids(
           id,
-          root_recording_id: RecordingStudio.root_recording_id_for(root_recording_or_self)
+          root_recording_id: RecordingStudio.root_recording_id_for(self)
         )
         include_self ? [id] + ids : ids
       end
@@ -19,7 +19,7 @@ module RecordingStudio
       def subtree_recordings(include_self: true, order: nil, scope: nil, allow_unsafe_recordable_query: nil)
         relation = RecordingStudio::Tree.subtree_relation(
           recording_id: id,
-          root_recording_id: RecordingStudio.root_recording_id_for(root_recording_or_self),
+          root_recording_id: RecordingStudio.root_recording_id_for(self),
           include_self: include_self
         )
         relation = apply_subtree_scope(relation, scope, allow_unsafe_recordable_query: allow_unsafe_recordable_query)
@@ -32,7 +32,7 @@ module RecordingStudio
                            created_after: nil, created_before: nil, updated_after: nil, updated_before: nil,
                            order: nil, recordable_order: nil, recordable_filters: nil, recordable_scope: nil,
                            allow_unsafe_recordable_query: nil, limit: nil, offset: nil)
-        root_id = RecordingStudio.root_recording_id_for(root_recording_or_self)
+        root_id = RecordingStudio.root_recording_id_for(self)
         base_scope = RecordingStudio::Recording.for_root(root_id)
         scope = include_children ? base_scope : base_scope.where(parent_recording_id: root_id)
         scope = scope.of_type(type) if type.present?

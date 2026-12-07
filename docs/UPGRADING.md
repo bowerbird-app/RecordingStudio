@@ -1,5 +1,15 @@
 # Upgrade Guide
 
+## Upgrading To 7.10.1
+
+No migration. No public API change.
+
+`descendant_ids`, `subtree_recordings`, and `recordings_query` read `root_recording_id` on the recording you called. The same stored id is what `recordings_for`, a root-wide `events_query`, and a paged `recordings_with_descendants` use. Those reads no longer load the root recording to get its id. The rows that come back are unchanged. An unsaved recording, with no id and no `root_recording_id`, still produces a nil root id.
+
+`root_recording_or_self` still returns the root recording object. Callers that need that object still load the row.
+
+The dummy app locks `image_processing` 2.3.1 (`~> 2.0`) and `rack` 3.2.9. Development locks `rack` 3.2.9. That clears GHSA-jm85-wxjw-3vv5 and GHSA-v99p-m5vm-fqqc in `image_processing` 1.14.0, and GHSA-frgv-948x-h96g, GHSA-r243-pfwh-7rpx, and GHSA-58mf-c3jj-277p in `rack` 3.2.8. The engine does not depend on `image_processing`. A host lock still on `image_processing` 1.x or `rack` 3.2.8 should take the same bump.
+
 ## Upgrading To 7.10.0
 
 No migration.

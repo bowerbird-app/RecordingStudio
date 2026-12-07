@@ -124,7 +124,7 @@ These methods are the main addon-facing API.
 | `root_recording_for(recordable)` | persisted top-level recordable | `RecordingStudio::Recording` or `nil` | Finds the root recording for a top-level object. Returns `nil` when it does not exist. Does not write. |
 | `create_root_recording!(recordable, actor: nil, impersonator: nil, metadata: {})` | persisted top-level recordable, optional actor, impersonator, and metadata | `RecordingStudio::Recording` | Creates the root through the same write path as `record!`. Returns the existing root unchanged when one is already there. |
 | `root_recording_or_self(recording)` | recording or root recording | `RecordingStudio::Recording` or `nil` | Collapses `root_recording || self` into one public helper. |
-| `root_recording_id_for(recording)` | recording or root recording | root recording ID or `nil` | Returns the root boundary ID used by tree queries. |
+| `root_recording_id_for(recording)` | recording or root recording | root recording ID or `nil` | Reads the stored `root_recording_id`, or `id` when that column is blank. Does not load the root recording. A blank recording returns `nil`. |
 | `root_recording?(recording)` | recording | `true` or `false` | Validates that a recording is the root of its tree. |
 | `shared_root?(recording)` | recording | `true` or `false` | Checks whether this recording is a shared root node. |
 | `shared_root_tree?(recording)` | recording | `true` or `false` | Checks whether this recording lives under a shared root. |
@@ -684,8 +684,8 @@ This is the main object addons and host apps work with after they resolve a root
 | `self_and_descendants` | nothing | `Array<RecordingStudio::Recording>` | Includes the current recording before descendants. |
 | `depth` | nothing | `Integer` | Depth from the root recording. |
 | `level` | nothing | `Integer` | Alias for `depth`. |
-| `descendant_ids(include_self: false)` | include-self flag | `Array` of IDs | Descendant ids ordered by depth, then id. Raises `TreeWalkError` on a cycle or a walk deeper than 1000. |
-| `subtree_recordings(include_self: true, order: nil, scope: nil)` | include-self flag, optional order, optional scope | `ActiveRecord::Relation<RecordingStudio::Recording>` | Subtree relation ordered by depth, then id. A limit reads level by level and stops when the page is full. Raises `TreeWalkError` when that page reaches a cycle or a depth over 1000. |
+| `descendant_ids(include_self: false)` | include-self flag | `Array` of IDs | Descendant ids ordered by depth, then id. Uses the stored `root_recording_id` and does not load the root recording. Raises `TreeWalkError` on a cycle or a walk deeper than 1000. |
+| `subtree_recordings(include_self: true, order: nil, scope: nil)` | include-self flag, optional order, optional scope | `ActiveRecord::Relation<RecordingStudio::Recording>` | Subtree relation ordered by depth, then id. Uses the stored `root_recording_id` and does not load the root recording. A limit reads level by level and stops when the page is full. Raises `TreeWalkError` when that page reaches a cycle or a depth over 1000. |
 
 ### Event helpers on a single recording
 
@@ -723,7 +723,7 @@ Write behavior details:
 
 | Method | Takes | Returns | Why it exists |
 | --- | --- | --- | --- |
-| `recordings_query(include_children: false, type: nil, id: nil, parent_id: nil, created_after: nil, created_before: nil, updated_after: nil, updated_before: nil, order: nil, recordable_order: nil, recordable_filters: nil, recordable_scope: nil, limit: nil, offset: nil)` | recording and recordable filters | `ActiveRecord::Relation<RecordingStudio::Recording>` | Main read API for recordings under a root. Preloads the polymorphic recordable so list labels do not query once per row. |
+| `recordings_query(include_children: false, type: nil, id: nil, parent_id: nil, created_after: nil, created_before: nil, updated_after: nil, updated_before: nil, order: nil, recordable_order: nil, recordable_filters: nil, recordable_scope: nil, limit: nil, offset: nil)` | recording and recordable filters | `ActiveRecord::Relation<RecordingStudio::Recording>` | Main read API for recordings under a root. The root id is the stored `root_recording_id` on the recording you called, so the root row is not loaded. Preloads the polymorphic recordable so list labels do not query once per row. |
 | `recordings_of(recordable_class)` | class or class name | `ActiveRecord::Relation<RecordingStudio::Recording>` | Shortcut for `recordings_query(type: ...)`. |
 | `recording_for(recordable)` | persisted recordable | `RecordingStudio::Recording` or `nil` | Finds one recording wrapper for a recordable in this root. |
 | `recordings_for(recordables)` | array of persisted recordables | `Array<RecordingStudio::Recording>` | Batch version of `recording_for`, preserving input order. |
@@ -739,6 +739,7 @@ Query guidance:
 
 - `include_children: false` means direct children of the root only.
 - `include_children: true` means the full root tree.
+- `descendant_ids`, `subtree_recordings`, and `recordings_query` take that root id from the stored `root_recording_id`. So do `recordings_for`, a root-wide `events_query`, and `recordings_with_descendants` when it pages recordings that have a child. Those reads do not load the root recording. `root_recording_or_self` still returns the root object and loads the row when that association is not already loaded.
 - `type:` should be a class or class name. It scopes both recording wrappers and recordable joins.
 - `id:` filters by `recordable_id`, not by `recording.id`.
 - `recording_id:` exists on `events_query` and `recordings_with_events` when you need to target one recording wrapper.
