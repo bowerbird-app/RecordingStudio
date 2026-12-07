@@ -11,9 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * `descendant_ids`, `subtree_recordings`, `recordings_query`, and the root id behind `recordings_for`, `events_query`, and paged `recordings_with_descendants` read the stored `root_recording_id`. They no longer load the root recording just to read its id. Results stay the same. An unsaved recording still has a nil root id.
 
+### Fixed
+
+* The dummy lockfile updates `image_processing` to 2.3.1 and `rack` to 3.2.9. That clears GHSA-jm85-wxjw-3vv5 and GHSA-v99p-m5vm-fqqc in `image_processing` 1.14.0, and GHSA-frgv-948x-h96g, GHSA-r243-pfwh-7rpx, and GHSA-58mf-c3jj-277p in `rack` 3.2.8. The development lockfile updates `rack` to 3.2.9.
+
 ### Upgrade notes
 
 - No migration. No public API change.
+- The engine does not depend on `image_processing`. A host lock still on `image_processing` 1.x or `rack` 3.2.8 should take the same bump.
 - See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7101).
 
 ## [7.10.0] - 2026-12-01
