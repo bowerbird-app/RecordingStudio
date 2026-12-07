@@ -627,7 +627,7 @@ module RecordingStudio
     end
 
     def root_query_root_id
-      RecordingStudio.root_recording_id_for(root_recording_or_self)
+      RecordingStudio.root_recording_id_for(self)
     end
 
     def build_recordable_instance(recordable_or_class)

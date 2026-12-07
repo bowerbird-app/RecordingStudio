@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.10.1] - 2026-12-07
+
+### Changed
+
+* `descendant_ids`, `subtree_recordings`, `recordings_query`, and the root id behind `recordings_for`, `events_query`, and paged `recordings_with_descendants` read the stored `root_recording_id`. They no longer load the root recording just to read its id. Results stay the same. An unsaved recording still has a nil root id.
+
+### Upgrade notes
+
+- No migration. No public API change.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7101).
+
 ## [7.10.0] - 2026-12-01
 
 ### Added
@@ -1185,6 +1196,7 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
+[7.10.1]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.10.0...v7.10.1
 [7.10.0]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.9.1...v7.10.0
 [7.9.1]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.9.0...v7.9.1
 [7.9.0]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.8.0...v7.9.0

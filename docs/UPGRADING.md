@@ -1,5 +1,13 @@
 # Upgrade Guide
 
+## Upgrading To 7.10.1
+
+No migration. No public API change.
+
+`descendant_ids`, `subtree_recordings`, and `recordings_query` read `root_recording_id` on the recording you called. The same stored id is what `recordings_for`, a root-wide `events_query`, and a paged `recordings_with_descendants` use. Those reads no longer load the root recording to get its id. The rows that come back are unchanged. An unsaved recording, with no id and no `root_recording_id`, still produces a nil root id.
+
+`root_recording_or_self` still returns the root recording object. Callers that need that object still load the row.
+
 ## Upgrading To 7.10.0
 
 No migration.
