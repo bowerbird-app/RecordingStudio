@@ -8,6 +8,7 @@ module RecordingStudio
     REMOVED_CONFIGURATION_KEYS = %w[features].freeze
     DEFAULT_MAX_METADATA_BYTES = 16_384
     LAYOUT_FLASH_STYLES = %i[toast inline].freeze
+    GATE_DENY_DISPLAYS = %i[auto page].freeze
 
     attr_accessor(
       :actor,
@@ -30,7 +31,8 @@ module RecordingStudio
                 :allow_unsafe_recordable_queries,
                 :configured_type_names,
                 :gate_overrides,
-                :layout_flash_style
+                :layout_flash_style,
+                :gate_deny_display
 
     def initialize # rubocop:disable Metrics/AbcSize
       @recordable_types = []
@@ -54,7 +56,15 @@ module RecordingStudio
       @app_name = "RecordingStudio"
       @layout = nil
       @layout_flash_style = :toast
+      @gate_deny_display = :auto
       @default_background_image = RecordingStudio::DEFAULT_BACKGROUND_IMAGE
+    end
+
+    def gate_deny_display=(value)
+      display = value.to_s.strip.to_sym
+      raise ArgumentError, "gate_deny_display must be :auto or :page" unless GATE_DENY_DISPLAYS.include?(display)
+
+      @gate_deny_display = display
     end
 
     def layout_flash_style=(value)

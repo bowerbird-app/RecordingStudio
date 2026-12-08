@@ -8,6 +8,7 @@
 
   <% sidebar.items do %>
     <%= render FlatPack::Sidebar::Item::Component.new(text: "Home", href: root_path, icon: "home", active: current_page?(root_path)) %>
+    <%= render FlatPack::Sidebar::Item::Component.new(text: "Closed door", href: gate_deny_path, icon: "lock-closed", active: current_page?(gate_deny_path)) %>
     <%= render FlatPack::Sidebar::Item::Component.new(text: "Tree", href: tree_path, icon: "folder", active: current_page?(tree_path)) %>
     <%= render FlatPack::Sidebar::Group::Component.new(
       title: "Methods",

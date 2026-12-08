@@ -34,6 +34,22 @@ class RecordingStudioTest < Minitest::Test
     assert_equal "RecordingStudio", RecordingStudio.configuration.app_name
   end
 
+  def test_gate_deny_display_defaults_to_auto_and_rejects_unknown_values
+    configuration = RecordingStudio::Configuration.new
+
+    assert_equal :auto, configuration.gate_deny_display
+
+    configuration.gate_deny_display = " page "
+    assert_equal :page, configuration.gate_deny_display
+
+    configuration.merge!("gate_deny_display" => "auto")
+    assert_equal :auto, configuration.gate_deny_display
+
+    error = assert_raises(ArgumentError) { configuration.gate_deny_display = :banner }
+    assert_match(/:auto or :page/, error.message)
+    assert_equal :auto, configuration.gate_deny_display
+  end
+
   def test_layout_flash_style_defaults_to_toast_and_rejects_unknown_values
     configuration = RecordingStudio::Configuration.new
 

@@ -25,6 +25,12 @@ module RecordingStudio
       end
     end
 
+    initializer "recording_studio.gate_deny" do
+      ActiveSupport.on_load(:action_controller_base) do
+        include RecordingStudio::GateDeny
+      end
+    end
+
     initializer "recording_studio.load_shipped_english" do
       RecordingStudio::Translation.shipped_english
     end

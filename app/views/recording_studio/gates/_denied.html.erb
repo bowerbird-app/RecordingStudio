@@ -1,0 +1,18 @@
+<%= render FlatPack::EmptyState::Component.new(
+  title: t("recording_studio.gates.denied.title"),
+  description: t("recording_studio.gates.denied.description"),
+  icon: "lock-closed",
+  size: :sm,
+  layout: :stack
+) do |empty| %>
+  <% if location.present? %>
+    <% empty.item do %>
+      <%= render FlatPack::Button::Component.new(
+        text: t("recording_studio.gates.denied.continue"),
+        href: location,
+        style: :primary,
+        data: { turbo_frame: "_top" }
+      ) %>
+    <% end %>
+  <% end %>
+<% end %>
