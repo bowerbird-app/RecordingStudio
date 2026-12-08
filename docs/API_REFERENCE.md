@@ -613,7 +613,7 @@ An override for a check that is not registered is ignored. When a logger is pres
 
 ### Denial codes
 
-`code` and `details` are generic. Core defines no codes. A consumer such as the API gem owns its registry and allowlist. `recording_studio_deny` reads `details[:display]` when the value is `auto` or `page`. Any other value stays opaque.
+`code` and `details` are generic. Core defines no codes. A consumer such as the API gem owns its registry and allowlist. `recording_studio_deny` reads `details[:display]` when the value is `auto` or `page`. It also reads `title`, `subtitle`, `button`, and `partial` for the frame panel. Any other key stays opaque.
 
 A gate sets them on `GateDecision.deny`. `check_gate` copies them onto the returned deny. A gem that raises includes `RecordingStudio::Denial` and calls `denial(code:, details:)`:
 
@@ -639,7 +639,7 @@ Consumers must check `is_a?(RecordingStudio::Denial)` before reading `code`. Do 
 | Request | Display | Response |
 | --- | --- | --- |
 | No `Turbo-Frame`, a blank header, or `_top` | ignored | `redirect_to location`, or `head :forbidden` when `location` is blank |
-| Frame | `:auto` | 200, `text/html`, a `<turbo-frame>` of the request frame id around `recording_studio/gates/_denied` |
+| Frame | `:auto` | 200, `text/html`, a `<turbo-frame>` of the request frame id around the deny panel |
 | Frame | `:page` and a same-origin `location` | 200, `text/html`, a document with `<meta name="turbo-visit-control" content="reload">` |
 | Frame | `:page` and no safe `location` | the `:auto` panel, with no link |
 
@@ -647,9 +647,11 @@ Display is `decision.details[:display]` when that value is the symbol or string 
 
 The reload requests the action URL with GET and no `Turbo-Frame` header. The second request redirects. A route that accepts only POST does not complete it.
 
+The panel locals are `title`, `subtitle`, `button`, and `location`. `title`, `subtitle`, and `button` come from `details` when the value is a non-blank string. Anything else uses `recording_studio.gates.denied.title`, `subtitle`, or `button`. The strings are plain text. `details[:partial]` is used when it matches a plain partial path (`billing/upgrade_prompt`). A blank value, a non-string, a leading `/`, or a `.` renders `recording_studio/gates/_denied` instead. That partial is a Flatpack empty state and a primary button.
+
 In the frame, `location` is passed to the partial only when it is a String path starting with `/` but not `//`, or an `http` or `https` URL whose host matches `request.host` and whose port is omitted or equals `request.port`. A hash, another host, `javascript:`, and a protocol-relative URL are not linked. On a full page, a hash still goes to `redirect_to`, and another host still follows Rails' open-redirect setting.
 
-A host replaces the panel with `app/views/recording_studio/gates/_denied.html.erb`. The local is `location`.
+A host replaces every panel with `app/views/recording_studio/gates/_denied.html.erb`. The locals are `title`, `subtitle`, `button`, and `location`.
 
 ## Recording API: `RecordingStudio::Recording`
 

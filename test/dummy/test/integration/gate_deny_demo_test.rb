@@ -20,8 +20,8 @@ class GateDenyDemoTest < ActionDispatch::IntegrationTest
     get gate_deny_editor_path, headers: modern_headers("Turbo-Frame" => "gate-deny-auto-screen")
 
     assert_response :success
-    assert_select "turbo-frame#gate-deny-auto-screen", text: /This stays closed/
-    assert_select "a[data-turbo-frame='_top'][href='#{gate_deny_plans_path}']", text: "Continue"
+    assert_select "turbo-frame#gate-deny-auto-screen h3", text: "You can't open this yet"
+    assert_select "a[data-turbo-frame='_top'][href='#{gate_deny_plans_path}']", text: "See options"
   end
 
   test "the host full page redirects" do

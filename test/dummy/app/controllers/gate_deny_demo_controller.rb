@@ -9,7 +9,7 @@ class GateDenyDemoController < ApplicationController
   def editor
     decision = RecordingStudio::GateDecision.deny(
       redirect_to: demo_location,
-      details: demo_display_details
+      details: demo_details
     )
     recording_studio_deny(decision.redirect_to, decision: decision)
   end
@@ -30,6 +30,10 @@ class GateDenyDemoController < ApplicationController
     end
   end
 
+  def demo_details
+    [demo_display_details, demo_copy_details].compact.reduce({}, :merge).presence
+  end
+
   def demo_display_details
     raw = params[:display].to_s
     return if raw.blank?
@@ -38,4 +42,35 @@ class GateDenyDemoController < ApplicationController
 
     { display: raw.to_sym }
   end
+
+  def demo_copy_details
+    COPY.fetch(params[:copy].to_s, nil)
+  end
+
+  COPY = {
+    "fields" => {
+      title: "Upgrade to use embargoes",
+      subtitle: "Embargoes are on the Pro plan.",
+      button: "See plans"
+    },
+    "blank" => { title: "  ", subtitle: "", button: nil },
+    "unknown" => { title: 1, subtitle: ["nope"], button: { label: "See plans" } },
+    "markup" => {
+      title: "<script>alert(1)</script>",
+      subtitle: "Still plain text.",
+      button: "See plans"
+    },
+    "custom" => {
+      partial: "gate_deny_demo/upgrade_prompt",
+      title: "Embargoes are a paid extra",
+      subtitle: "Turn them on from your plan.",
+      button: "Look at plans"
+    },
+    "partial_only" => { partial: "gate_deny_demo/upgrade_prompt" },
+    "partial_dot" => { partial: "../secrets/steal" },
+    "partial_slash" => { partial: "/etc/passwd" },
+    "partial_blank" => { partial: " " },
+    "partial_number" => { partial: 3 }
+  }.freeze
+  private_constant :COPY
 end

@@ -9,9 +9,19 @@
     style: :primary
   ) %>
   <%= render FlatPack::Button::Component.new(
+    text: "Open the upgrade",
+    style: :secondary,
+    data: { action: "click->flat-pack--modal#open", modal_id: "gate-deny-fields" }
+  ) %>
+  <%= render FlatPack::Button::Component.new(
     text: "Open in a window",
     style: :secondary,
     data: { action: "click->flat-pack--modal#open", modal_id: "gate-deny-auto" }
+  ) %>
+  <%= render FlatPack::Button::Component.new(
+    text: "Open our note",
+    style: :secondary,
+    data: { action: "click->flat-pack--modal#open", modal_id: "gate-deny-note" }
   ) %>
   <%= render FlatPack::Button::Component.new(
     text: "Open and move on",
@@ -35,11 +45,27 @@
 <% end %>
 
 <%= render FlatPack::Modal::Component.new(
+  id: "gate-deny-fields",
+  title: "Upgrade",
+  size: :xl,
+  navigable: true,
+  src: gate_deny_editor_path(copy: "fields")
+) %>
+
+<%= render FlatPack::Modal::Component.new(
   id: "gate-deny-auto",
-  title: "Editor",
+  title: "Closed",
   size: :xl,
   navigable: true,
   src: gate_deny_editor_path
+) %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: "gate-deny-note",
+  title: "A note",
+  size: :xl,
+  navigable: true,
+  src: gate_deny_editor_path(copy: "custom")
 ) %>
 
 <%= render FlatPack::Modal::Component.new(

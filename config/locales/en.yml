@@ -13,6 +13,6 @@ en:
         empty: "—"
     gates:
       denied:
-        title: "This stays closed"
-        description: "You don't have access to this."
-        continue: "Continue"
+        title: "You can't open this yet"
+        subtitle: "Your account doesn't include this."
+        button: "See options"

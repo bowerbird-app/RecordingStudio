@@ -17,15 +17,32 @@ A request with no `Turbo-Frame` header, or with `Turbo-Frame: _top`, redirects t
 
 Inside a frame, the display is `decision.details[:display]` when that value is `:auto`, `:page`, `"auto"`, or `"page"`. Otherwise it is `RecordingStudio.configuration.gate_deny_display`, which defaults to `:auto`. Any other `details[:display]` is ignored. Set the site default with `config.gate_deny_display = :page`. A string is stripped and accepted. Anything else raises `ArgumentError`. `merge!` accepts the same key.
 
-`:auto` returns 200 and a `<turbo-frame>` whose id is the request's frame id. The frame renders `recording_studio/gates/_denied`. That partial is a Flatpack empty state. When `location` is a same-origin path or URL, it also renders a Continue button with `data-turbo-frame="_top"`. The status stays 200 because a navigable Flatpack modal treats any other status as a failed load. A form submit inside the frame receives the same HTML, and Turbo renders the matching frame.
+`:auto` returns 200 and a `<turbo-frame>` whose id is the request's frame id. The status stays 200 because a navigable Flatpack modal treats any other status as a failed load. A form submit inside the frame receives the same HTML, and Turbo renders the matching frame.
+
+The panel locals are `title`, `subtitle`, `button`, and `location`. A gate supplies the words on the deny:
+
+```ruby
+GateDecision.deny(
+  redirect_to: plans_path,
+  details: {
+    title: "Upgrade to use embargoes",
+    subtitle: "Embargoes are on the Pro plan.",
+    button: "See plans"
+  }
+)
+```
+
+A missing field, a blank string, or any value that is not a string uses the English fallback. `recording_studio.gates.denied.title` is "You can't open this yet". `subtitle` is "Your account doesn't include this." `button` is "See options". The strings are rendered as plain text.
+
+`details[:partial]` renders that partial with the same locals when the value is a plain path such as `"billing/upgrade_prompt"`. A blank value, a non-string, a leading slash, or any `.` stays on `recording_studio/gates/_denied`. That shipped partial is a Flatpack empty state, a lock icon, and a primary button with `data-turbo-frame="_top"` when `location` is safe.
 
 `:page` returns 200 and a document with `<meta name="turbo-visit-control" content="reload">`. Turbo treats that response as a full-page visit and requests the action URL again with GET and no `Turbo-Frame` header. That second request takes the redirect above. A route that accepts only POST does not complete it. When `location` is not a safe link, `:page` renders the panel instead, with no button.
 
 A path is safe when it starts with `/` and not `//`. An absolute URL is safe when the scheme is `http` or `https`, the host matches the request host, and the port is omitted or matches the request port. A hash still works on a full-page `redirect_to`. It is not linked from the frame.
 
-Replace the panel with `app/views/recording_studio/gates/_denied.html.erb`. The local is `location`, or nil when there is nothing safe to link. English copy is `recording_studio.gates.denied.title`, `description`, and `continue`.
+Replace every panel with `app/views/recording_studio/gates/_denied.html.erb`. One deny replaces only itself with `details: { partial: "billing/upgrade_prompt" }`. Both partials receive `title`, `subtitle`, `button`, and `location`. `location` is nil when there is nothing safe to link.
 
-The dummy app opens both displays at `/gate_deny`.
+The dummy app at `/gate_deny` shows a full page, a `:page` breakout, and three frame panels: gate words, the fallback, and a host partial.
 
 ## Upgrading To 7.11.0
 

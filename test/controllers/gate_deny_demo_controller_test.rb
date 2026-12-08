@@ -19,9 +19,13 @@ class GateDenyDemoControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Closed door"
     assert_select "a[href='#{gate_deny_editor_path}']", text: "Open the page"
+    assert_select "[data-modal-id='gate-deny-fields']", text: "Open the upgrade"
     assert_select "[data-modal-id='gate-deny-auto']", text: "Open in a window"
+    assert_select "[data-modal-id='gate-deny-note']", text: "Open our note"
     assert_select "[data-modal-id='gate-deny-page']", text: "Open and move on"
+    assert_select "turbo-frame#gate-deny-fields-screen[src='#{gate_deny_editor_path(copy: 'fields')}']"
     assert_select "turbo-frame#gate-deny-auto-screen[src='#{gate_deny_editor_path}']"
+    assert_select "turbo-frame#gate-deny-note-screen[src='#{gate_deny_editor_path(copy: 'custom')}']"
     assert_select "turbo-frame#gate-deny-page-screen[src='#{gate_deny_editor_path(display: 'page')}']"
     assert_select "turbo-frame#gate-deny-save form[action='#{gate_deny_editor_path}']"
     assert_select "turbo-frame#gate-deny-leave form[action='#{gate_deny_editor_path(display: 'page')}']"
@@ -90,7 +94,69 @@ class GateDenyDemoControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#editor-frame", text: "Ask the owner."
-    assert_select "turbo-frame#editor-frame", text: /This stays closed/, count: 0
+    assert_select "turbo-frame#editor-frame", text: /You can't open this yet/, count: 0
+  end
+
+  test "frame fields from the decision replace the fallback copy" do
+    get gate_deny_editor_path(copy: "fields"), headers: frame_headers("editor-frame")
+
+    assert_denied_panel(
+      "editor-frame",
+      gate_deny_plans_path,
+      title: "Upgrade to use embargoes",
+      subtitle: "Embargoes are on the Pro plan.",
+      button: "See plans"
+    )
+  end
+
+  test "blank and unknown panel fields fall back" do
+    %w[blank unknown].each do |copy|
+      get gate_deny_editor_path(copy: copy), headers: frame_headers("editor-frame")
+
+      assert_denied_panel("editor-frame", gate_deny_plans_path)
+    end
+  end
+
+  test "panel fields are plain text" do
+    get gate_deny_editor_path(copy: "markup"), headers: frame_headers("editor-frame")
+
+    assert_denied_panel(
+      "editor-frame",
+      gate_deny_plans_path,
+      title: "<script>alert(1)</script>",
+      subtitle: "Still plain text.",
+      button: "See plans"
+    )
+    refute_includes response.body, "<script>alert"
+  end
+
+  test "a per-gate partial renders with the same locals" do
+    get gate_deny_editor_path(copy: "custom"), headers: frame_headers("editor-frame")
+
+    assert_custom_panel(
+      "Embargoes are a paid extra",
+      "Turn them on from your plan.",
+      "Look at plans"
+    )
+  end
+
+  test "a per-gate partial uses fallback copy when fields are missing" do
+    get gate_deny_editor_path(copy: "partial_only"), headers: frame_headers("editor-frame")
+
+    assert_custom_panel(
+      "You can't open this yet",
+      "Your account doesn't include this.",
+      "See options"
+    )
+  end
+
+  test "a partial path that is not a plain name renders the shipped panel" do
+    %w[partial_dot partial_slash partial_blank partial_number].each do |copy|
+      get gate_deny_editor_path(copy: copy), headers: frame_headers("editor-frame")
+
+      assert_denied_panel("editor-frame", gate_deny_plans_path)
+      assert_select "h2", text: "Embargoes are a paid extra", count: 0
+    end
   end
 
   test "site display page renders the turbo reload document" do
@@ -187,19 +253,25 @@ class GateDenyDemoControllerTest < ActionDispatch::IntegrationTest
     FileUtils.rm_rf(root) if root
   end
 
-  def assert_denied_panel(frame_id, location)
+  def assert_denied_panel(
+    frame_id,
+    location,
+    title: "You can't open this yet",
+    subtitle: "Your account doesn't include this.",
+    button: "See options"
+  )
     assert_response :success
     assert_equal "text/html", response.media_type
     assert_select "turbo-frame##{frame_id}", count: 1
-    assert_select "turbo-frame##{frame_id} h3", text: "This stays closed"
-    assert_select "turbo-frame##{frame_id} p", text: "You don't have access to this."
-    assert_select "turbo-frame##{frame_id} a[href='#{location}'][data-turbo-frame='_top']", text: "Continue"
+    assert_select "turbo-frame##{frame_id} h3", text: title
+    assert_select "turbo-frame##{frame_id} p", text: subtitle
+    assert_select "turbo-frame##{frame_id} a[href='#{location}'][data-turbo-frame='_top']", text: button
     assert_select "meta[name=turbo-visit-control]", count: 0
   end
 
   def assert_panel_without_link
     assert_response :success
-    assert_includes response.body, "This stays closed"
+    assert_select "h3", text: "You can't open this yet"
     assert_select "a", count: 0
     assert_select "meta[name=turbo-visit-control]", count: 0
   end
@@ -209,7 +281,15 @@ class GateDenyDemoControllerTest < ActionDispatch::IntegrationTest
     assert_equal "text/html", response.media_type
     assert_select "meta[name=turbo-visit-control][content=reload]", count: 1
     assert_select "turbo-frame", count: 0
-    assert_select "title", text: "This stays closed"
+    assert_select "title", text: "You can't open this yet"
+  end
+
+  def assert_custom_panel(title, subtitle, button)
+    assert_response :success
+    assert_select "turbo-frame#editor-frame h2", text: title
+    assert_select "turbo-frame#editor-frame p", text: subtitle
+    assert_select "turbo-frame#editor-frame a[href='#{gate_deny_plans_path}'][data-turbo-frame='_top']", text: button
+    assert_select "turbo-frame#editor-frame h3", count: 0
   end
 
   def request_base
