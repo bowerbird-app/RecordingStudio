@@ -17,6 +17,14 @@ class LayoutHelperTest < ActionView::TestCase
     assert_includes content_for(:page_nav_left), 'href="/"'
   end
 
+  def test_recording_studio_page_nav_left_after_sets_slot_and_returns_nil
+    result = recording_studio_page_nav_left_after { tag.a("Open notes", href: "/notes") }
+
+    assert_nil result
+    assert_includes content_for(:page_nav_left_after), "Open notes"
+    assert_includes content_for(:page_nav_left_after), 'href="/notes"'
+  end
+
   def test_recording_studio_page_nav_right_sets_slot_and_returns_nil
     result = recording_studio_page_nav_right { tag.a("New note", href: "/notes/new") }
 

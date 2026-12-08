@@ -12,6 +12,11 @@ module RecordingStudio
       nil
     end
 
+    def recording_studio_page_nav_left_after(&)
+      content_for(:page_nav_left_after, &) if block_given?
+      nil
+    end
+
     def recording_studio_page_nav_right(&)
       content_for(:page_nav_right, &) if block_given?
       nil
