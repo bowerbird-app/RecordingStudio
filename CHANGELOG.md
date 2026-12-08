@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.12.0] - 2026-12-08
+
+### Added
+
+* `recording_studio_deny(location, decision: nil)` answers a gate deny. A request with no `Turbo-Frame` header redirects to `location`. A blank `location` returns 403. A Turbo frame request with display `:auto` returns 200 and renders a panel inside that frame. The panel reads `title`, `subtitle`, and `button` from `details`, and falls back to `recording_studio.gates.denied.*` when a field is missing or blank. `details[:partial]` renders that host partial with the same locals when the value is a plain partial path. Otherwise the frame renders `recording_studio/gates/_denied`, a Flatpack empty state and a button with `data-turbo-frame="_top"`. Display `:page`, with a same-origin `location`, returns 200 and a document with `<meta name="turbo-visit-control" content="reload">`. Turbo then loads that action as a full page, and the full-page request redirects.
+
+* `RecordingStudio.configuration.gate_deny_display` is `:auto` or `:page`. The default is `:auto`. A deny overrides it with `details: { display: :page }` or `details: { display: :auto }`. Any other `details[:display]` is ignored.
+
+### Upgrade notes
+
+- No migration. Callers that do not call the helper stay the same. `GateDecision.deny` keywords are unchanged.
+- Replace `redirect_to(decision.redirect_to)` with `recording_studio_deny(decision.redirect_to, decision: decision)` when the action can open inside a Turbo frame.
+- A host replaces the panel by adding `app/views/recording_studio/gates/_denied.html.erb`. One deny can render its own partial with `details: { partial: "billing/upgrade_prompt" }`. Locals are `title`, `subtitle`, `button`, and `location`.
+- A gate sets the panel words with `details: { title:, subtitle:, button: }`. Missing or blank fields use `recording_studio.gates.denied.title`, `subtitle`, and `button`. The strings are plain text.
+- The reload is a GET of the same action URL. A route that accepts only POST does not complete the `:page` redirect.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7120).
+
 ## [7.11.0] - 2026-12-08
 
 ### Added

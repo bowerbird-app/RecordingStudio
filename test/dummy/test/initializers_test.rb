@@ -109,7 +109,9 @@ class InitializersTest < Minitest::Test
 
   def test_engine_application_controller_uses_the_shared_layout_macro
     assert_includes ActionController::Base.included_modules, RecordingStudio::ControllerLayout
+    assert_includes ActionController::Base.included_modules, RecordingStudio::GateDeny
     assert_respond_to RecordingStudio::ApplicationController, :recording_studio_layout
+    assert_respond_to GateDenyDemoController.new, :recording_studio_deny
 
     original = RecordingStudio.configuration.layout
     RecordingStudio.configuration.layout = nil

@@ -5,7 +5,8 @@ require_relative "denial"
 module RecordingStudio
   # Immutable allow or deny result from RecordingStudio.check_gate.
   # Core stores the decision and does not redirect.
-  # `code` and `details` are opaque. Core does not interpret them.
+  # `code` stays opaque. `recording_studio_deny` reads `display`, `title`,
+  # `subtitle`, `button`, and `partial` from `details`. Other keys stay opaque.
   class GateDecision
     def self.allow
       new(

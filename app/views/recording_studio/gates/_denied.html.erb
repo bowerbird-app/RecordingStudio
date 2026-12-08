@@ -1,0 +1,18 @@
+<%= render FlatPack::EmptyState::Component.new(
+  title: title,
+  description: subtitle,
+  icon: "lock-closed",
+  size: :lg,
+  layout: :stack
+) do |empty| %>
+  <% if location.present? %>
+    <% empty.item do %>
+      <%= render FlatPack::Button::Component.new(
+        text: button,
+        href: location,
+        style: :primary,
+        data: { turbo_frame: "_top" }
+      ) %>
+    <% end %>
+  <% end %>
+<% end %>

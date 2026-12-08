@@ -22,6 +22,9 @@ Rails.application.routes.draw do
   get "methods/depreciated", to: "methods#depreciated", as: :depreciated_methods
   get :capabilities, to: "capabilities#index"
   get :layout_demo, to: "layout_demo#show"
+  get "gate_deny", to: "gate_deny_demo#show", as: :gate_deny
+  match "gate_deny/editor", to: "gate_deny_demo#editor", via: %i[get post patch put delete], as: :gate_deny_editor
+  get "gate_deny/plans", to: "gate_deny_demo#plans", as: :gate_deny_plans
   get :layout_demo_chrome_defaults, to: "layout_demo#chrome_defaults"
   get :layout_demo_contract, to: "layout_demo#contract"
   get :layout_demo_page_nav_right, to: "layout_demo#page_nav_right"

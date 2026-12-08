@@ -24,6 +24,7 @@ stable mixin surface for capabilities like comments, attachments, and reactions.
 - [Full API Reference for AI Agents](#full-api-reference-for-ai-agents)
 - [Configuration](#configuration)
 - [Denial codes](#denial-codes)
+- [Responding to a deny](#responding-to-a-deny)
 - [Upgrade Guide](#upgrade-guide)
 - [Root Recording API](#root-recording-api)
 - [Root Selection and Authorization](#root-selection-and-authorization)
@@ -574,6 +575,7 @@ RecordingStudio.configure do |config|
   config.recordable_dup_strategy = :dup
   config.register_recordable_dup_strategy("Page") { |recordable| Page.new(title: recordable.title) }
   config.gate_overrides = {}
+  config.gate_deny_display = :auto
 end
 ```
 
@@ -608,12 +610,16 @@ end
   clears this map and the registered checks. Name a gate `<gem>.<gate>`
   (`downloadable.stats`). Any other non-blank name warns once and still runs. Gates are a separate
   registry from hooks and from `authorize_write`. Core returns the decision and does not redirect.
+  A controller calls `recording_studio_deny` when it wants the response. See
+  [Responding to a deny](#responding-to-a-deny).
   A deny can carry `code` and `details`. See [Denial codes](#denial-codes).
 
 ## Denial codes
 
 `code` and `details` tell a caller why a gate or a gem refused something. They are generic machine fields.
-Core defines no codes and does not interpret them. A consumer such as the API gem owns its registry and allowlist.
+Core defines no codes. A consumer such as the API gem owns its registry and allowlist.
+`recording_studio_deny` reads `details[:display]` when the value is `auto` or `page`. It also reads `title`, `subtitle`, `button`, and `partial` for the frame panel. Any other key stays opaque.
+See [Responding to a deny](#responding-to-a-deny).
 
 `GateDecision.deny` takes optional `code:` and `details:`. Both default to nil, so existing gates stay the same.
 `GateDecision.allow` leaves both nil. `code` is a symbol. Pass a string and it is stored with `to_sym`.
@@ -641,6 +647,48 @@ end
 
 Consumers must check `is_a?(RecordingStudio::Denial)` before reading `code`. Do not duck-type
 `respond_to?(:code)`. `Stripe::StripeError` already defines `#code`.
+
+## Responding to a deny
+
+`check_gate` returns a decision. It does not redirect. A controller that should send the person on calls `recording_studio_deny`.
+
+```ruby
+decision = RecordingStudio.check_gate("embargo.manage", actor: current_user, root_recording: root)
+return if decision.allowed?
+
+recording_studio_deny(decision.redirect_to, decision: decision)
+```
+
+The helper is included on `ActionController::Base`. Calling it is the opt-in. Callers that still `redirect_to` the location stay on that behavior.
+
+A request with no `Turbo-Frame` header, or with `Turbo-Frame: _top`, redirects to `location`. A blank `location` returns 403. `redirect_to` still applies Rails' other-host protection.
+
+Inside a frame, the display comes from `decision.details[:display]` when that value is `:auto`, `:page`, `"auto"`, or `"page"`. Otherwise it is `RecordingStudio.configuration.gate_deny_display`, which defaults to `:auto`.
+
+`:auto` returns 200 and a `<turbo-frame>` with the request's frame id. The status is 200 because a navigable Flatpack modal treats any other status as a failed load. A form submit inside the frame receives the same HTML.
+
+The panel takes `title`, `subtitle`, and `button` from `details`. A missing, blank, or non-string field uses `recording_studio.gates.denied.title`, `subtitle`, and `button`. The shipped words are "You can't open this yet", "Your account doesn't include this.", and "See options". The text is escaped. `recording_studio/gates/_denied` is a Flatpack empty state and, when `location` is a same-origin path or URL, a primary button with `data-turbo-frame="_top"`.
+
+```ruby
+GateDecision.deny(
+  redirect_to: plans_path,
+  details: {
+    title: "Upgrade to use embargoes",
+    subtitle: "Embargoes are on the Pro plan.",
+    button: "See plans"
+  }
+)
+```
+
+`details: { partial: "billing/upgrade_prompt" }` renders that host partial with the same locals. The path has to be a plain partial name. A leading slash or a `.` keeps the shipped panel.
+
+`:page` returns 200 and a document with `<meta name="turbo-visit-control" content="reload">`. Turbo loads the action URL again as a full page, with GET and no frame header, and that request redirects. A route that accepts only POST does not complete the redirect. An unsafe `location` stays in the frame as the panel, with no button.
+
+A path is safe when it starts with `/` and not `//`. An absolute URL is safe when the scheme is `http` or `https`, the host matches the request host, and the port is omitted or matches the request port.
+
+A host replaces every panel with `app/views/recording_studio/gates/_denied.html.erb`. The locals are `title`, `subtitle`, `button`, and `location`. `location` is nil when there is nothing safe to link.
+
+The dummy app at `/gate_deny` shows a full page, a `:page` breakout, and three frame panels: gate words, the fallback, and a host partial.
 
 ## Upgrade Guide
 
@@ -1275,8 +1323,8 @@ bundle exec rails tailwindcss:build
 bin/dev
 ```
 
-Open `http://localhost:3000/` for the dummy app home page. Useful demo routes include `/workspaces`, `/methods`, and
-`/capabilities`.
+Open `http://localhost:3000/` for the dummy app home page. Useful demo routes include `/workspaces`, `/methods`,
+`/capabilities`, and `/gate_deny`. `/gate_deny` opens a denied action as a full page, inside a modal, and from a form.
 
 ## Cloud Agent boot
 

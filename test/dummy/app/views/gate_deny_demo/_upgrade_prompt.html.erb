@@ -1,0 +1,17 @@
+<%= render FlatPack::Stack::Component.new(gap: :md) do %>
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: title,
+    subtitle: subtitle,
+    size: :md,
+    spacing: :none,
+    level: :h2
+  ) %>
+  <% if location.present? %>
+    <%= render FlatPack::Button::Component.new(
+      text: button,
+      href: location,
+      style: :primary,
+      data: { turbo_frame: "_top" }
+    ) %>
+  <% end %>
+<% end %>

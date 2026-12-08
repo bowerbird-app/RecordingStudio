@@ -11,3 +11,8 @@ en:
         action_page: "Action page navigation"
       labels:
         empty: "—"
+    gates:
+      denied:
+        title: "You can't open this yet"
+        subtitle: "Your account doesn't include this."
+        button: "See options"

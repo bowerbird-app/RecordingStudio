@@ -380,6 +380,7 @@ Use `RecordingStudio.configure` to access these settings.
 | `default_background_image` / `default_background_image=` | `String` | `String` | Logical path or URL of the shared page backdrop. Defaults to `RecordingStudio::DEFAULT_BACKGROUND_IMAGE` (`"recording_studio/default_background.svg"`). `merge!` accepts the same key from `config/recording_studio.yml` and `config.x.recording_studio`. |
 | `layout` / `layout=` | `nil`, `false`, layout name `String`, or a callable | the stored value | Host layout used when a gem's `recording_studio_layout` block returns `nil`. A callable is invoked as `call(controller:)`. `nil` means `RecordingStudio::DEFAULT_LAYOUT`. `false` means no layout. A blank string, a positional callable, or any other value raises `ArgumentError`. |
 | `layout_flash_style` / `layout_flash_style=` | `:toast` or `:inline` | symbol | Default flash treatment in the core layout. `:toast` renders `FlatPack::Flash` as toasts. `:inline` renders in-page notices and alerts. Default `:toast`. A string of either name is stripped and accepted. Anything else raises `ArgumentError`. A page slot `content_for :flash_style` wins. `merge!` accepts the same key. |
+| `gate_deny_display` / `gate_deny_display=` | `:auto` or `:page` | symbol | How `recording_studio_deny` answers inside a Turbo frame. `:auto` renders the deny panel in the frame. `:page` asks Turbo to reload the action as a full page, which then redirects. Default `:auto`. A string of either name is stripped and accepted. Anything else raises `ArgumentError`. `details[:display]` on the deny wins when it is `auto` or `page`. `merge!` accepts the same key. |
 | `resolved_layout(controller:, default:)` | `controller:` keyword; optional `default:` | layout name or `false` | Resolves `configuration.layout` for one controller. `nil` (including a callable that returns `nil`) returns `default`, which defaults to `RecordingStudio::DEFAULT_LAYOUT`. `false` is returned as `false`. A positional call raises `ArgumentError`. |
 
 Important behavior:
@@ -612,7 +613,7 @@ An override for a check that is not registered is ignored. When a logger is pres
 
 ### Denial codes
 
-`code` and `details` are generic. Core defines no codes and does not read them. A consumer such as the API gem owns its registry and allowlist.
+`code` and `details` are generic. Core defines no codes. A consumer such as the API gem owns its registry and allowlist. `recording_studio_deny` reads `details[:display]` when the value is `auto` or `page`. It also reads `title`, `subtitle`, `button`, and `partial` for the frame panel. Any other key stays opaque.
 
 A gate sets them on `GateDecision.deny`. `check_gate` copies them onto the returned deny. A gem that raises includes `RecordingStudio::Denial` and calls `denial(code:, details:)`:
 
@@ -630,6 +631,27 @@ end
 `denial` uses the same checks as `GateDecision.deny`. `code` is a symbol. A string is converted. On the error, `details` defaults to a frozen `{}`. On a `GateDecision`, omitted details stay `nil`.
 
 Consumers must check `is_a?(RecordingStudio::Denial)` before reading `code`. Do not duck-type `respond_to?(:code)`. `Stripe::StripeError` already defines `#code`.
+
+### Responding to a deny
+
+`recording_studio_deny(location, decision: nil)` is included on `ActionController::Base`. It writes the response. `check_gate` still returns a decision and does not redirect.
+
+| Request | Display | Response |
+| --- | --- | --- |
+| No `Turbo-Frame`, a blank header, or `_top` | ignored | `redirect_to location`, or `head :forbidden` when `location` is blank |
+| Frame | `:auto` | 200, `text/html`, a `<turbo-frame>` of the request frame id around the deny panel |
+| Frame | `:page` and a same-origin `location` | 200, `text/html`, a document with `<meta name="turbo-visit-control" content="reload">` |
+| Frame | `:page` and no safe `location` | the `:auto` panel, with no link |
+
+Display is `decision.details[:display]` when that value is the symbol or string `auto` or `page`. Otherwise it is `configuration.gate_deny_display`.
+
+The reload requests the action URL with GET and no `Turbo-Frame` header. The second request redirects. A route that accepts only POST does not complete it.
+
+The panel locals are `title`, `subtitle`, `button`, and `location`. `title`, `subtitle`, and `button` come from `details` when the value is a non-blank string. Anything else uses `recording_studio.gates.denied.title`, `subtitle`, or `button`. The strings are plain text. `details[:partial]` is used when it matches a plain partial path (`billing/upgrade_prompt`). A blank value, a non-string, a leading `/`, or a `.` renders `recording_studio/gates/_denied` instead. That partial is a Flatpack empty state and a primary button.
+
+In the frame, `location` is passed to the partial only when it is a String path starting with `/` but not `//`, or an `http` or `https` URL whose host matches `request.host` and whose port is omitted or equals `request.port`. A hash, another host, `javascript:`, and a protocol-relative URL are not linked. On a full page, a hash still goes to `redirect_to`, and another host still follows Rails' open-redirect setting.
+
+A host replaces every panel with `app/views/recording_studio/gates/_denied.html.erb`. The locals are `title`, `subtitle`, `button`, and `location`.
 
 ## Recording API: `RecordingStudio::Recording`
 
