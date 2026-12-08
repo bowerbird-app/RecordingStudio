@@ -61,6 +61,7 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "header .fp-top-nav__left a[aria-label='Studio']", count: 0
+    assert_select "header .fp-top-nav__left a[aria-label='Open notes']", count: 0
     assert_select "header .fp-top-nav__left > nav[aria-label='Page navigation']", count: 1
     assert_select "header .fp-top-nav__left > *", count: 1
   end
@@ -95,11 +96,11 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
     ]
     removed.each { |snippet| refute_includes source, snippet }
     kept = [
-      "flat_pack_page_nav_tag", "page_nav_button_group",
-      "content_for(:page_nav_left)", "content_for(:page_nav_right)", "content_for(:flash_style)",
-      "safe_join([page_nav_left, back_row].compact)", "safe_join([page_nav_right, page_buttons].compact)",
-      "collapse: :menu", "padding: :none", "size: :lg",
-      "variant: :outlined", "style: :ghost",
+      "flat_pack_page_nav_tag", "page_nav_button_group", "content_for(:page_nav_left)",
+      "content_for(:page_nav_left_after)", "content_for(:page_nav_right)", "content_for(:flash_style)",
+      "safe_join([page_nav_left, back_row, page_nav_left_after].compact)",
+      "safe_join([page_nav_right, page_buttons].compact)",
+      "collapse: :menu", "padding: :none", "size: :lg", "variant: :outlined", "style: :ghost",
       "FlatPack::PageLayout::Component", "width: page_width", "layout.background",
       'alt: ""', 'decoding: "async"', 'fetchpriority: "low"',
       "FlatPack::TopNav::Component", "FlatPack::PageTitle::Component", "FlatPack::Flash::Component",
@@ -202,6 +203,44 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
     left = css_select("header .fp-top-nav__left").first.to_html
     assert_operator left.index("/icon.png"), :<, left.index("Studio")
     assert_operator left.index("Studio"), :<, left.index("Page navigation")
+  end
+
+  test "page nav left after alone draws the top nav" do
+    get layout_demo_page_nav_left_after_path, headers: modern_headers
+
+    assert_response :success
+    assert_default_top_nav
+    assert_select(
+      "header .fp-top-nav__left > a[aria-label='Open notes'][href='#{recordings_path}']",
+      text: "Open notes",
+      count: 1
+    )
+    assert_select "header .fp-top-nav__left > *", count: 1
+    assert_select "header .fp-top-nav__left nav[aria-label='Page navigation']", count: 0
+    assert_select "nav button[aria-label='Go back']", count: 0
+    assert_select "header .fp-button-group-menu", count: 0
+  end
+
+  test "page nav left, the back row, then page nav left after" do
+    get layout_demo_page_nav_left_after_with_back_path, headers: modern_headers
+
+    assert_response :success
+    assert_default_top_nav
+    assert_select "header .fp-top-nav__left > img[src='/icon.png']", count: 1
+    assert_select "header .fp-top-nav__left > a[aria-label='Studio'][href='#{root_path}']", text: "Studio", count: 1
+    assert_select "header .fp-top-nav__left > nav[aria-label='Page navigation']", count: 1
+    assert_select(
+      "header .fp-top-nav__left > a[aria-label='Open notes'][href='#{recordings_path}']",
+      text: "Open notes",
+      count: 1
+    )
+    assert_select "header .fp-top-nav__left > *", count: 4
+    assert_round_default "nav button[aria-label='Go back']"
+    assert_round_default "a[href='#{workspaces_path}'][aria-label='Close demo']"
+
+    left = css_select("header .fp-top-nav__left").first.to_html
+    assert_operator left.index("Studio"), :<, left.index("Page navigation")
+    assert_operator left.index("Page navigation"), :<, left.index("Open notes")
   end
 
   test "registered page actions and page nav right sit together in the right slot" do

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.11.0] - 2026-12-08
+
+### Added
+
+* `recording_studio_page_nav_left_after` writes `content_for :page_nav_left_after`. The default layout renders that HTML in the top nav's left slot, after the back row. The order is `:page_nav_left`, then the back row, then `:page_nav_left_after`. Any one of them draws the top nav. An empty slot adds nothing.
+
+### Upgrade notes
+
+- No migration. Pages that do not set the slot stay the same.
+- Call `recording_studio_page_nav_left_after { ... }`, or set `content_for :page_nav_left_after`, to add custom HTML after back and close.
+- A host layout that replaces the default reads `content_for(:page_nav_left_after)` and renders it in `nav.left` after the back row.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7110).
+
 ## [7.10.1] - 2026-12-07
 
 ### Changed
@@ -1201,6 +1214,7 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
+[7.11.0]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.10.1...v7.11.0
 [7.10.1]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.10.0...v7.10.1
 [7.10.0]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.9.1...v7.10.0
 [7.9.1]: https://github.com/bowerbird-app/RecordingStudio/compare/v7.9.0...v7.9.1

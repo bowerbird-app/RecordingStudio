@@ -33,6 +33,12 @@ class LayoutDemoController < ApplicationController
   def page_nav_left_with_back
   end
 
+  def page_nav_left_after
+  end
+
+  def page_nav_left_after_with_back
+  end
+
   def background_image
   end
 

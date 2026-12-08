@@ -1,5 +1,26 @@
 # Upgrade Guide
 
+## Upgrading To 7.11.0
+
+No migration. Pages that do not set `:page_nav_left_after` stay the same.
+
+`recording_studio_page_nav_left_after` writes `content_for :page_nav_left_after` and returns `nil`. A view can set the same slot with `content_for :page_nav_left_after`. The default layout renders that HTML in `nav.left` after the back row. The order there is `:page_nav_left`, then the back row, then `:page_nav_left_after`. Any one of those three draws the top nav. An empty slot adds no wrapper.
+
+To put HTML after back and close:
+
+```erb
+<% recording_studio_page_nav_left_after do %>
+  <%= render FlatPack::Button::Component.new(
+    text: "Open notes",
+    style: :ghost,
+    size: :sm,
+    href: notes_path
+  ) %>
+<% end %>
+```
+
+A host layout that replaces the default reads `content_for(:page_nav_left_after)` and renders it in `nav.left` after `flat_pack_page_nav_tag`.
+
 ## Upgrading To 7.10.1
 
 No migration. No public API change.

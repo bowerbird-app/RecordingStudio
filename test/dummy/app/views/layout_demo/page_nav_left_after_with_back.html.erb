@@ -1,0 +1,9 @@
+<% content_for :title, "After back" %>
+<% content_for :subtitle, "Open notes sits after back and close." %>
+<% flat_pack_page_nav(round: true, style: :default, anchor_href: workspaces_path, anchor_tooltip: "Close demo") %>
+<% recording_studio_page_nav_left do %>
+  <%= render "left_mark" %>
+<% end %>
+<% recording_studio_page_nav_left_after do %>
+  <%= render "after_button" %>
+<% end %>
