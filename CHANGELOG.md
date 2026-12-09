@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.10.0](https://github.com/bowerbird-app/RecordingStudio/compare/v7.9.1...v7.10.0) (2026-12-09)
+
+
+### Features
+
+* **gates:** answer a gate deny inside a Turbo frame (7.12.0) ([#108](https://github.com/bowerbird-app/RecordingStudio/issues/108)) ([b7ec39f](https://github.com/bowerbird-app/RecordingStudio/commit/b7ec39fcc14796c0159d6cddd5f2369c65d7965f))
+* **layout:** add a left nav slot after the back row (7.11.0) ([#107](https://github.com/bowerbird-app/RecordingStudio/issues/107)) ([c136043](https://github.com/bowerbird-app/RecordingStudio/commit/c1360432e9fca60eb90b89757285ae3090acc10f))
+* **layout:** add before and body-end hooks (7.13.0) ([#109](https://github.com/bowerbird-app/RecordingStudio/issues/109)) ([004b292](https://github.com/bowerbird-app/RecordingStudio/commit/004b292eaf1f2343116b2b9ef039b4fe36aae8dc))
+
 ## [7.13.0] - 2026-12-08
 
 ### Added
