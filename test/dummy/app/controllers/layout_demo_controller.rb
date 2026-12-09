@@ -4,6 +4,9 @@ class LayoutDemoController < ApplicationController
   def show
   end
 
+  def hooks
+  end
+
   # Anchor only. Flatpack supplies the close label. Nothing is registered.
   def chrome_defaults
   end

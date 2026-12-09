@@ -1,0 +1,12 @@
+<%# Demo for /layout_demo_hooks. A host partial usually applies on every page. %>
+<% if controller_path == "layout_demo" && action_name == "hooks" %>
+  <% content_for :background_image, "/layout-backdrop.svg" unless content_for?(:background_image) %>
+  <% content_for :page_nav_right do %>
+    <%= render FlatPack::Button::Component.new(
+      text: "Notes",
+      style: :ghost,
+      size: :sm,
+      href: recordings_path
+    ) %>
+  <% end %>
+<% end %>

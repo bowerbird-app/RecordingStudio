@@ -1,5 +1,39 @@
 # Upgrade Guide
 
+## Upgrading To 7.13.0
+
+No migration. A layout that adds neither partial, and pages that leave `:body_end` blank, render the same HTML as 7.12.0.
+
+`app/views/recording_studio/_default_layout_before.html.erb` runs at the top of the shared layout, after the page template and before any slot is read. The layout discards that partial's own output. `content_for` inside it is kept, so a host can set `:background_image`, `:page_nav_right`, `:title`, and the other slots without copying `layouts/recording_studio/default_layout`.
+
+The page template runs first. The before partial runs second and appends. For `:page_nav_left`, `:page_nav_left_after`, and `:page_nav_right`, the page HTML comes first and the partial's HTML follows. For a one-value slot (`:title`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`), set it only when the page left it blank, or pass `flush: true` to replace the page value.
+
+```erb
+<% content_for :background_image, "/photos/cover.jpg" unless content_for?(:background_image) %>
+<% content_for :page_nav_right do %>
+  <%= render FlatPack::Button::Component.new(
+    text: "Admin",
+    style: :ghost,
+    size: :sm,
+    href: admin_root_path
+  ) %>
+<% end %>
+```
+
+`app/views/recording_studio/_default_layout_body_end.html.erb` renders after the page layout and before `</body>`. `content_for :body_end` from the page or a gem renders after that partial.
+
+```erb
+<% content_for :body_end do %>
+  <%= render FlatPack::Alert::Component.new(description: "Saved.", style: :info) %>
+<% end %>
+```
+
+A gem may ship either partial. The first one on the view path wins, same as `_default_layout_head`.
+
+To drop a host copy of `app/views/layouts/recording_studio/default_layout.html.erb`: move the slot assignments that had to run before the reads into `_default_layout_before`, move the markup that followed the page into `_default_layout_body_end` or `content_for :body_end`, then delete the copy. Screens keep using `recording_studio/default_layout`.
+
+The dummy app shows a backdrop, a Notes link, and both end lines at `/layout_demo_hooks`.
+
 ## Upgrading To 7.12.0
 
 No migration. `GateDecision.deny` still takes `redirect_to`, `reason`, `gate`, `check`, `code`, and `details`. Equality is unchanged. Nothing calls the new helper unless you do.
@@ -2024,6 +2058,9 @@ pin and any `flat-pack--icon` controller registration.
 Opt in with `recording_studio_layout`. Set `RecordingStudio.configuration.app_name`
 for the document-title fallback. Head content uses `default_layout_head` or
 `app/views/recording_studio/_default_layout_head.html.erb`.
+`_default_layout_before` can set slots before they are read.
+`_default_layout_body_end` and `content_for :body_end` append markup after
+the page layout.
 
 Full contract, slots, and the phone menu: [docs/layouts/default_layout.md](layouts/default_layout.md).
-The dummy `/layout_demo` route and workspace show page are the working examples.
+The dummy `/layout_demo` route, `/layout_demo_hooks`, and workspace show page are the working examples.

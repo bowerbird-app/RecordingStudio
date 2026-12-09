@@ -1394,6 +1394,8 @@ Configure the page from the view:
 - `recording_studio_page_nav_left_after { ... }` — custom HTML in the left slot, after the back row. `content_for :page_nav_left_after` sets the same slot. The left side order is `:page_nav_left`, then the back row, then this slot. Any one of the three draws the left side and the top nav. TopNav's left section is `flex items-center gap-2`, so the siblings sit side by side. An empty slot adds no wrapper.
 - `recording_studio_page_nav_right { ... }` — custom HTML in that same right slot, before the button group. `content_for :page_nav_right` sets the same slot. The back row, `:page_nav_left`, `:page_nav_left_after`, the group, or `:page_nav_right` each draw the top nav. TopNav's right section is `flex items-center justify-end gap-2`, so the two siblings sit side by side.
 - `default_layout_head { ... }` — append content to `<head>`
+- `app/views/recording_studio/_default_layout_before.html.erb` — optional host partial. Runs after the page template and before slot reads. Its output is discarded. `content_for` inside it is kept.
+- `app/views/recording_studio/_default_layout_body_end.html.erb` and `content_for :body_end` — optional markup after the page layout, inside `<body>`. The partial renders first, then the slot.
 - `recording_studio_seo_description(text)` — description and `og:description`
 - `recording_studio_background_image(url)` — decorative image in `FlatPack::PageLayout`'s `background` slot. `content_for :background_image, url` sets the same slot. A blank URL leaves the page without a backdrop.
 - `recording_studio_page_width(width)` — `FlatPack::PageLayout` width. `content_for :page_width, width` sets the same slot. Names are `:narrow`, `:default`, `:wide`, and `:full`. A blank value stays `:default`.
