@@ -894,6 +894,9 @@ Public layout:
 | Method | Takes | Returns | Why it exists |
 | --- | --- | --- | --- |
 | `default_layout_head(&block)` | block | `nil` | Adds block content to `<head>` via `yield :head`. |
+| `app/views/recording_studio/_default_layout_before.html.erb` | partial |  | Runs after the page template and before slot reads when the partial is on the view path. Printed output is discarded. `content_for` is kept. Page values are already stored. A later `content_for` appends. |
+| `app/views/recording_studio/_default_layout_body_end.html.erb` | partial |  | Renders after the page layout and before `</body>` when the partial is on the view path. |
+| `content_for :body_end` | block or string |  | Renders after the body-end partial, still inside `<body>`. |
 | `recording_studio_seo_description(text)` | description string | `nil` | Sets `<meta name="description">` and `og:description`. |
 
 ### Background

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.13.0] - 2026-12-08
+
+### Added
+
+* The default layout renders `app/views/recording_studio/_default_layout_before.html.erb` when that partial is on the view path, before it reads any slot. The partial's own output is discarded. `content_for` inside it is kept. Page `content_for` is already stored. A later `content_for` appends. One-value slots (`:title`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`) stay with the page when the partial sets them only if `content_for?` is false. `flush: true` replaces the page value. Nav slots compose with the page HTML first.
+* The default layout renders `app/views/recording_studio/_default_layout_body_end.html.erb` when that partial is on the view path, after the page layout and before `</body>`. `yield :body_end` follows that partial. Pages and gems set it with `content_for :body_end`.
+* The first partial on the view path wins, same as `_default_layout_head`. A host that copied `layouts/recording_studio/default_layout` to set slots early or to append markup after the page can move those pieces into the two partials and delete the copy.
+
+### Upgrade notes
+
+- No migration. Layouts that add neither partial, and pages that leave `:body_end` blank, render the same HTML.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7130).
+
 ## [7.12.0] - 2026-12-08
 
 ### Added

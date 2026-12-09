@@ -1,4 +1,10 @@
 <%
+  # The page template has already run, so its content_for is stored.
+  # This partial may set more. Its own output is discarded.
+  if lookup_context.exists?("recording_studio/default_layout_before", [], true)
+    capture { render "recording_studio/default_layout_before" }
+  end
+
   rs_config = RecordingStudio.configuration
   app_name = (rs_config.respond_to?(:app_name) ? rs_config.app_name : nil).presence || "CHANGE_APP_NAME_IN_DEFAULT_LAYOUT"
   heading = content_for(:title).to_s.strip.presence
@@ -101,6 +107,12 @@
         <%= flash_markup %>
         <%= page_body %>
       <% end %>
-    <% end %>
+    <% end %><%
+      if lookup_context.exists?("recording_studio/default_layout_body_end", [], true)
+        concat render("recording_studio/default_layout_body_end")
+      end
+      body_end = yield :body_end
+      concat body_end if body_end.present?
+    %>
   </body>
 </html>

@@ -56,6 +56,12 @@ after them. Page actions and custom right-side HTML sit on the right.
   description, and site name.
 - `yield :head`, and `recording_studio/_default_layout_head` when that
   partial is on the view path.
+- `recording_studio/_default_layout_before` when that partial is on the
+  view path. It runs before the slot reads. Anything it prints is discarded.
+  `content_for` inside it is kept.
+- `recording_studio/_default_layout_body_end` when that partial is on the
+  view path, then `yield :body_end`. Both sit after the page layout and
+  before `</body>`.
 - Stylesheets `flat_pack/variables`, `flat_pack/application`, and
   `flat_pack/rich_text`, then the host Tailwind sheet, plus the importmap
   when the host defines `javascript_importmap_tags`.
@@ -163,6 +169,7 @@ provide the same surroundings.
 | `:page_nav_left` | `recording_studio_page_nav_left` or `content_for :page_nav_left` | Before the back row in `nav.left` |
 | `:page_nav_left_after` | `recording_studio_page_nav_left_after` or `content_for :page_nav_left_after` | After the back row in `nav.left` |
 | `:page_nav_right` | `recording_studio_page_nav_right` or `content_for :page_nav_right` | Before the button group in `nav.right` |
+| `:body_end` | `content_for :body_end` | After the page layout, inside `<body>`, following `default_layout_body_end` when that partial exists |
 
 Back, close, and registered actions are not `content_for` slots:
 
@@ -182,6 +189,69 @@ Also required:
 
 `FlatPack::SidebarLayout` is the application shell when a host wants a
 sidebar. This default layout is the page shell without one.
+
+## Host hooks
+
+Two optional partials let a host set slots and append markup without
+replacing `layouts/recording_studio/default_layout`. When neither partial
+is on the view path, and the page does not set `:body_end`, the HTML matches
+a layout that has no hooks.
+
+Order:
+
+1. The page template renders. Its `content_for` is stored.
+2. `app/views/recording_studio/_default_layout_before.html.erb` renders when
+   that partial is found. The layout discards the partial's own output, so
+   it cannot print above `<!DOCTYPE html>`. `content_for` in the partial is
+   kept.
+3. The layout reads `:title`, `:subtitle`, `:background_image`,
+   `:page_width`, `:flash_style`, `:page_nav_left`, `:page_nav_left_after`,
+   and `:page_nav_right`.
+4. The page body is placed in the shell.
+5. `app/views/recording_studio/_default_layout_body_end.html.erb` renders
+   when that partial is found.
+6. `yield :body_end` renders what the page or a gem stored with
+   `content_for :body_end`.
+
+The before partial runs after the page, so a later `content_for` appends.
+`:page_nav_left`, `:page_nav_left_after`, and `:page_nav_right` compose that
+way: the page HTML, then the partial's HTML. The layout then places the
+combined `:page_nav_right` before the button group.
+
+`:title`, `:subtitle`, `:background_image`, `:page_width`, and `:flash_style`
+hold one value. Set one from the before partial only when the page left it
+blank. `content_for :title, "Host", flush: true` replaces the page value.
+
+```erb
+<% content_for :background_image, "/photos/cover.jpg" unless content_for?(:background_image) %>
+<% content_for :page_nav_right do %>
+  <%= render FlatPack::Button::Component.new(
+    text: "Admin",
+    style: :ghost,
+    size: :sm,
+    href: admin_root_path
+  ) %>
+<% end %>
+```
+
+```erb
+<% content_for :body_end do %>
+  <%= render FlatPack::Alert::Component.new(description: "Saved.", style: :info) %>
+<% end %>
+```
+
+A gem may ship either partial. The first match on the view path wins, the
+same rule as `_default_layout_head`. There is no registry. A host that also
+ships the partial owns that spot.
+
+A host that copied `app/views/layouts/recording_studio/default_layout.html.erb`
+to set slots before they are read, or to append markup after the page, can
+move those pieces into these two partials and delete the copy. The public
+layout stays `recording_studio/default_layout`.
+
+The dummy app shows both hooks at `/layout_demo_hooks`.
+
+![Shared shell with a backdrop, a Notes link, and two lines after the page](default-layout-hooks.png)
 
 ## Helper API
 

@@ -1,0 +1,7 @@
+<% content_for :title, "Shared shell" %>
+<% content_for :subtitle, "A colored backdrop, and Notes in the top bar." %>
+<% content_for :body_end do %>
+  <%= render FlatPack::Alert::Component.new(description: "This one comes from the page.", style: :success) %>
+<% end %>
+
+<%= render FlatPack::Alert::Component.new(description: "The page itself is just this note.", style: :info) %>

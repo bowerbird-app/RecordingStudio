@@ -1,0 +1,3 @@
+<%- if controller_path == "layout_demo" && action_name == "hooks" -%>
+<%= render FlatPack::Alert::Component.new(description: "This sits after the page.", style: :info) %>
+<%- end -%>
