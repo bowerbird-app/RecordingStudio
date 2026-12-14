@@ -50,7 +50,7 @@ after them. Page actions and custom right-side HTML sit on the right.
 - `TopNav` uses `size: :lg` (`data-fp-top-nav-size="lg"`). It does not fold.
   Below 768px the button group is the only phone menu. Back and close stay
   visible. Omit `menu_label`, so the trigger is the bars glyph.
-- `FlatPack::PageTitle` from `:title` and `:subtitle`.
+- `FlatPack::PageTitle` from `:title` and `:subtitle`. The layout reads those slots with `recording_studio_layout_content`, which strips them and keeps the HTML-safe flag `content_for` set when it escaped the string.
 - The page body via `yield`.
 - `<title>`, optional description, and OpenGraph title, type, url,
   description, and site name.
@@ -205,8 +205,9 @@ Order:
    it cannot print above `<!DOCTYPE html>`. `content_for` in the partial is
    kept.
 3. The layout reads `:title`, `:subtitle`, `:background_image`,
-   `:page_width`, `:flash_style`, `:page_nav_left`, `:page_nav_left_after`,
-   and `:page_nav_right`.
+   `:page_width`, and `:flash_style` with `recording_studio_layout_content`.
+   It also reads `:page_nav_left`, `:page_nav_left_after`, and
+   `:page_nav_right`.
 4. The page body is placed in the shell.
 5. `app/views/recording_studio/_default_layout_body_end.html.erb` renders
    when that partial is found.
@@ -266,6 +267,7 @@ Recording Studio still provides:
 - `recording_studio_background_image(url = :default)`
 - `recording_studio_page_width(width)`
 - `recording_studio_flash_style(style)`
+- `recording_studio_layout_content(slot)` — `content_for(slot)` stripped, still HTML-safe, or `nil` when blank. The layout uses it for `:title`, `:subtitle`, `:background_image`, `:page_width`, and `:flash_style`.
 
 Flatpack provides the page nav:
 
@@ -282,7 +284,7 @@ and close. `recording_studio_page_nav_left` is the slot before that row.
 
 | Piece | Default |
 | --- | --- |
-| Document title | `content_for(:title)` → `RecordingStudio.configuration.app_name` → `"CHANGE_APP_NAME_IN_DEFAULT_LAYOUT"` |
+| Document title | `recording_studio_layout_content(:title)` → `RecordingStudio.configuration.app_name` → `"CHANGE_APP_NAME_IN_DEFAULT_LAYOUT"` |
 | Visible title | `FlatPack::PageTitle` when `:title` is present. `:subtitle` is optional. |
 | Language | `lang` from `I18n.locale` in BCP 47 form. `pt_BR` renders `pt-BR`. |
 | Direction | `dir` from `recording_studio.direction`. Allowed values are `ltr`, `rtl`, and `auto`. A missing key or any other value is `ltr`. English ships `ltr`. |

@@ -25,6 +25,8 @@ Rails.application.routes.draw do
   get :layout_demo_hooks, to: "layout_demo#hooks"
   get :default_layout_probe, to: "default_layout_probe#plain"
   get :default_layout_probe_filled, to: "default_layout_probe#filled"
+  get :default_layout_probe_punctuation, to: "default_layout_probe#punctuation"
+  get :default_layout_probe_script_title, to: "default_layout_probe#script_title"
   get "gate_deny", to: "gate_deny_demo#show", as: :gate_deny
   match "gate_deny/editor", to: "gate_deny_demo#editor", via: %i[get post patch put delete], as: :gate_deny_editor
   get "gate_deny/plans", to: "gate_deny_demo#plans", as: :gate_deny_plans

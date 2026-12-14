@@ -16,7 +16,7 @@ class DefaultLayoutHooksTest < ActionDispatch::IntegrationTest
     source = File.read(RecordingStudio::Engine.root.join("app/views/recording_studio/shared/_default_layout.html.erb"))
 
     before_hook = source.index('capture { render "recording_studio/default_layout_before" }')
-    title_read = source.index("content_for(:title)")
+    title_read = source.index("recording_studio_layout_content(:title)")
     nav_read = source.index("content_for(:page_nav_right)")
     doctype = source.index("<!DOCTYPE html>")
     page_layout = source.index("FlatPack::PageLayout::Component")

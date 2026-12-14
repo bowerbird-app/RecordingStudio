@@ -89,6 +89,41 @@ class LayoutHelperTest < ActionView::TestCase
     assert_predicate content_for(:flash_style), :blank?
   end
 
+  def test_recording_studio_layout_content_strips_and_stays_html_safe
+    content_for(:title, "  Write it like you'd tell a teammate  ")
+    content_for(:subtitle, "  She'd ship it & move on  ")
+
+    title = recording_studio_layout_content(:title)
+    subtitle = recording_studio_layout_content(:subtitle)
+
+    assert_predicate title, :html_safe?
+    assert_predicate subtitle, :html_safe?
+    assert_equal ERB::Util.html_escape("Write it like you'd tell a teammate"), title
+    assert_equal ERB::Util.html_escape("She'd ship it & move on"), subtitle
+    assert_equal title, ERB::Util.html_escape(title)
+    assert_equal subtitle, ERB::Util.html_escape(subtitle)
+    refute_includes subtitle, "&amp;amp;"
+  end
+
+  def test_recording_studio_layout_content_is_nil_when_the_slot_is_blank
+    assert_nil recording_studio_layout_content(:title)
+
+    content_for(:title, "   ")
+
+    assert_nil recording_studio_layout_content(:title)
+  end
+
+  def test_recording_studio_layout_content_keeps_a_plain_script_string_escaped
+    content_for(:title, "<script>alert(1)</script>")
+
+    title = recording_studio_layout_content(:title)
+
+    assert_predicate title, :html_safe?
+    assert_equal ERB::Util.html_escape("<script>alert(1)</script>"), title
+    refute_includes title, "<script>"
+    assert_equal title, ERB::Util.html_escape(title)
+  end
+
   def test_recording_studio_html_attributes_for_the_default_locale
     I18n.with_locale(:en) do
       attributes = recording_studio_html_attributes

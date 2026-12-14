@@ -1387,7 +1387,8 @@ RecordingStudioLibrary.configuration.library_layout = "library"
 
 Configure the page from the view:
 
-- `content_for :title` and `content_for :subtitle` — document title and `FlatPack::PageTitle`
+- `content_for :title` and `content_for :subtitle` — document title and `FlatPack::PageTitle`. The layout reads them with `recording_studio_layout_content`, which strips the slot and keeps it HTML-safe.
+- `recording_studio_layout_content(slot)` — stripped `content_for` for a layout slot, still HTML-safe, or `nil` when blank. Also used for `:background_image`, `:page_width`, and `:flash_style`.
 - `flat_pack_page_nav(round: true, style: :default, ...)` — back and close as two round buttons with `data-fp-style="default"`. The layout renders `flat_pack_page_nav_tag` on the left of `TopNav`.
 - `register_page_nav "Label", path, role: :primary` — page actions. The layout renders one `page_nav_button_group` (`variant: :outlined`, ghost `sm` for every role, `collapse: :menu`) on the right of `FlatPack::TopNav::Component.new(padding: :none, size: :lg)`. `PageLayout` uses the default `top_nav_width: :content` and `content_scroll: :below`, so that row shares the content column and sits above the title.
 - `recording_studio_page_nav_left { ... }` — custom HTML in the left slot, before the back row. `content_for :page_nav_left` sets the same slot.
