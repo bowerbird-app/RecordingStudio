@@ -1,5 +1,15 @@
 # Upgrade Guide
 
+## Upgrading To 7.13.1
+
+No migration. Pages that set `:title` and `:subtitle` with `content_for` stay the same, except an apostrophe or `&` now renders as that character in the heading, the subtitle, `<title>`, `og:title`, and `og:site_name`.
+
+`recording_studio_layout_content(slot)` returns `content_for(slot)` with surrounding space removed. `content_for` escapes on store and returns a SafeBuffer. `String#strip` drops that flag, so the layout used to escape the text a second time. The helper marks the stripped slot HTML-safe because it already came from `content_for`. A blank slot is nil. The default layout uses it for `:title`, `:subtitle`, `:background_image`, `:page_width`, and `:flash_style`.
+
+Pass plain strings to `content_for`. The helper does not unescape them. A title of `<script>alert(1)</script>` stays escaped.
+
+A host layout that copied `content_for(:title).to_s.strip` should call `recording_studio_layout_content(:title)` instead.
+
 ## Upgrading To 7.13.0
 
 No migration. A layout that adds neither partial, and pages that leave `:body_end` blank, render the same HTML as 7.12.0.

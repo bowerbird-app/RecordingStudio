@@ -7,9 +7,9 @@
 
   rs_config = RecordingStudio.configuration
   app_name = (rs_config.respond_to?(:app_name) ? rs_config.app_name : nil).presence || "CHANGE_APP_NAME_IN_DEFAULT_LAYOUT"
-  heading = content_for(:title).to_s.strip.presence
-  subtitle = content_for(:subtitle).to_s.strip.presence
-  raw_background_image = content_for(:background_image).to_s.strip.presence
+  heading = recording_studio_layout_content(:title)
+  subtitle = recording_studio_layout_content(:subtitle)
+  raw_background_image = recording_studio_layout_content(:background_image)
   background_image = if raw_background_image.nil? || raw_background_image == "false"
     nil
   elsif raw_background_image == "true" || raw_background_image == "default"
@@ -17,8 +17,8 @@
   else
     raw_background_image
   end
-  page_width = content_for(:page_width).to_s.strip.presence&.to_sym || :default
-  requested_flash_style = content_for(:flash_style).to_s.strip.presence&.to_sym
+  page_width = recording_studio_layout_content(:page_width)&.to_sym || :default
+  requested_flash_style = recording_studio_layout_content(:flash_style)&.to_sym
   flash_style = if RecordingStudio::Configuration::LAYOUT_FLASH_STYLES.include?(requested_flash_style)
     requested_flash_style
   else

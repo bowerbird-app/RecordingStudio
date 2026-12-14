@@ -898,6 +898,7 @@ Public layout:
 | `app/views/recording_studio/_default_layout_body_end.html.erb` | partial |  | Renders after the page layout and before `</body>` when the partial is on the view path. |
 | `content_for :body_end` | block or string |  | Renders after the body-end partial, still inside `<body>`. |
 | `recording_studio_seo_description(text)` | description string | `nil` | Sets `<meta name="description">` and `og:description`. |
+| `recording_studio_layout_content(slot)` | a `content_for` name, such as `:title` | stripped HTML-safe string, or `nil` | Reads a layout slot. `content_for` escapes on store. `strip` would drop that flag and escape the text again, so the helper keeps the stripped value HTML-safe. A blank slot is `nil`. The default layout uses it for `:title`, `:subtitle`, `:background_image`, `:page_width`, and `:flash_style`. |
 
 ### Background
 

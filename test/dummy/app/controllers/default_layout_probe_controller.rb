@@ -20,6 +20,21 @@ class DefaultLayoutProbeController < ApplicationController
     ERB
   end
 
+  def punctuation
+    render inline: <<~'ERB', layout: true
+      <% content_for :title, "  Write it like you'd tell a teammate  " %>
+      <% content_for :subtitle, "  She'd ship it & move on  " %>
+      <p data-recording-studio-main="true">Main content.</p>
+    ERB
+  end
+
+  def script_title
+    render inline: <<~'ERB', layout: true
+      <% content_for :title, "  <script>alert(1)</script>  " %>
+      <p data-recording-studio-main="true">Main content.</p>
+    ERB
+  end
+
   def filled
     render inline: <<~'ERB', layout: true
       <% content_for :title, "Page title" %>

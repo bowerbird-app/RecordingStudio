@@ -88,7 +88,8 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
 
   test "default layout template keeps the host contract slots, assets, and alerts" do
     source = default_layout_source
-    %w[head title subtitle seo_description background_image page_width].each { |slot| assert_includes source, slot }
+    %w[head seo_description].each { |slot| assert_includes source, slot }
+    assert_layout_content_reads(source)
     removed = %w[
       body_theme seo_image page_nav_back_url page_nav_anchor_url
       recording_studio_page_nav mobile_actions: config.page_nav_styles render_page_nav
@@ -97,7 +98,7 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
     removed.each { |snippet| refute_includes source, snippet }
     kept = [
       "flat_pack_page_nav_tag", "page_nav_button_group", "content_for(:page_nav_left)",
-      "content_for(:page_nav_left_after)", "content_for(:page_nav_right)", "content_for(:flash_style)",
+      "content_for(:page_nav_left_after)", "content_for(:page_nav_right)",
       "safe_join([page_nav_left, back_row, page_nav_left_after].compact)",
       "safe_join([page_nav_right, page_buttons].compact)",
       "collapse: :menu", "padding: :none", "size: :lg", "variant: :outlined", "style: :ghost",
@@ -108,9 +109,7 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
       "<html <%= recording_studio_html_attributes %>>"
     ]
     kept.each { |snippet| assert_includes source, snippet }
-    refute_includes source, "PageNavRoleStyles::SOLID"
-    refute_includes source, "floating_top_nav"
-    refute_includes source, "mobile_menu"
+    %w[PageNavRoleStyles::SOLID floating_top_nav mobile_menu].each { |snippet| refute_includes source, snippet }
     refute_includes source, "data-recording-studio-default-layout=\"true\" data-theme"
   end
 
@@ -373,6 +372,12 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
 
   def default_layout_source
     File.read(RecordingStudio::Engine.root.join("app/views/recording_studio/shared/_default_layout.html.erb"))
+  end
+
+  def assert_layout_content_reads(source)
+    %w[title subtitle background_image page_width flash_style].each do |slot|
+      assert_includes source, "recording_studio_layout_content(:#{slot})"
+    end
   end
 
   def assert_registered_page_action(href, text)

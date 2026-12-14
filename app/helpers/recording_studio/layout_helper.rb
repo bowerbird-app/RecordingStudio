@@ -54,6 +54,17 @@ module RecordingStudio
       nil
     end
 
+    # content_for escapes on store and returns a SafeBuffer. String#strip
+    # drops that flag, so a later escape turns &#39; into &amp;#39; and
+    # &amp; into &amp;amp;. Re-mark the stripped slot safe only because
+    # it came from content_for. A blank slot is nil.
+    def recording_studio_layout_content(slot)
+      stripped = content_for(slot).to_s.strip
+      return if stripped.empty?
+
+      stripped.html_safe
+    end
+
     # lang is I18n.locale in BCP 47 form (pt_BR becomes pt-BR).
     # dir is recording_studio.direction. Only ltr, rtl, and auto are kept.
     # A missing key or any other value is ltr. data-theme stays rounded.

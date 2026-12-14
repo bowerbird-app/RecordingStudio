@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.13.1] - 2026-12-14
+
+### Fixed
+
+* The default layout reads `:title`, `:subtitle`, `:background_image`, `:page_width`, and `:flash_style` with `recording_studio_layout_content`. `content_for` returns an escaped SafeBuffer, and `String#strip` drops that flag, so those values were escaped again. Apostrophes showed as `&#39;` and `&` as `&amp;amp;` in the page heading, the subtitle, `<title>`, `og:title`, and `og:site_name`. The helper strips the slot and keeps it HTML-safe. A plain string is still escaped by `content_for`. A blank slot is nil.
+
+### Upgrade notes
+
+- No migration.
+- A host layout that strips `content_for(:title)` or `content_for(:subtitle)` itself should call `recording_studio_layout_content` so the value stays HTML-safe.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7131).
+
 ## [7.13.0] - 2026-12-08
 
 ### Added
