@@ -7,7 +7,7 @@ class FlatPackInstallTest < ActiveSupport::TestCase
     css = File.read(Rails.root.join("app/assets/tailwind/application.css"))
 
     assert_includes css, '@import "tailwindcss" source(none);'
-    assert_includes css, '@source "../../../vendor/bundle/ruby/3.3.0/bundler/gems/flatpack-2286d0f8c494/app/components"'
+    assert_includes css, '@source "../../../vendor/bundle/ruby/3.3.0/bundler/gems/flatpack-4d87242cf1ef/app/components"'
     assert_includes css, "app/helpers"
     refute_match(/^\s*--font-sans:/, css)
     refute_match(/^\s*--font-mono:/, css)

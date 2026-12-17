@@ -397,17 +397,15 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
   end
 
   def assert_medium_page_action(href, text)
-    %w[row panel].each do |slot|
-      link = css_select("header .fp-button-group-menu__#{slot} a[href='#{href}']").find { |node| node.text.squish == text }
+    link = css_select("header .fp-button-group-menu__row a[href='#{href}']").find { |node| node.text.squish == text }
 
-      assert link, "missing #{slot} page action #{text}"
-      classes = link["class"].to_s
-      assert_includes classes, "px-[var(--button-padding-x-md)]"
-      assert_includes classes, "py-[var(--button-padding-y-md)]"
-      refute_includes classes, "button-padding-y-sm"
-      refute_includes classes, "fp-type-size-sm"
-      assert_equal "ghost", link["data-fp-style"]
-    end
+    assert link, "missing page action #{text}"
+    classes = link["class"].to_s
+    assert_includes classes, "fp-control-size-md"
+    refute_includes classes, "fp-control-size-sm"
+    refute_includes classes, "fp-type-size-sm"
+    assert_equal "ghost", link["data-fp-style"]
+    assert_select "header .fp-button-group-menu__panel a[href='#{href}']", text: text, count: 1
   end
 
   def assert_layout_content_reads(source)

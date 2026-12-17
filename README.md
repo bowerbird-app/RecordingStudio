@@ -1341,7 +1341,7 @@ PostgreSQL on each boot. Rebuild with Draft off to load a new pack. See
 RubyGems. The gemspec declares it, and the Gemfile supplies the git source:
 
 ```ruby
-gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.2.0"
+gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.3.8"
 ```
 
 The gemspec still allows `flat_pack` `>= 0.1.315`. Hosts moving to 0.2 remove
@@ -1390,7 +1390,7 @@ Configure the page from the view:
 - `content_for :title` and `content_for :subtitle` — document title and `FlatPack::PageTitle`. The layout reads them with `recording_studio_layout_content`, which strips the slot and keeps it HTML-safe.
 - `recording_studio_layout_content(slot)` — stripped `content_for` for a layout slot, still HTML-safe, or `nil` when blank. Also used for `:background_image`, `:page_width`, and `:flash_style`.
 - `flat_pack_page_nav(round: true, style: :default, ...)` — back and close as two round buttons with `data-fp-style="default"`. The layout renders `flat_pack_page_nav_tag` on the left of `TopNav`.
-- `register_page_nav "Label", path, role: :primary` — page actions. The layout renders one `page_nav_button_group` (`variant: :outlined`, ghost `sm` for every role, `collapse: :menu`) on the right of `FlatPack::TopNav::Component.new(padding: :none, size: :lg)`. `PageLayout` uses the default `top_nav_width: :content` and `content_scroll: :below`, so that row shares the content column and sits above the title.
+- `register_page_nav "Label", path, role: :primary` — page actions. The layout renders one `page_nav_button_group` (`variant: :outlined`, ghost `md` for every role, `collapse: :menu`) on the right of `FlatPack::TopNav::Component.new(padding: :none, size: :lg)`. `PageLayout` uses the default `top_nav_width: :content` and `content_scroll: :below`, so that row shares the content column and sits above the title.
 - `recording_studio_page_nav_left { ... }` — custom HTML in the left slot, before the back row. `content_for :page_nav_left` sets the same slot.
 - `recording_studio_page_nav_left_after { ... }` — custom HTML in the left slot, after the back row. `content_for :page_nav_left_after` sets the same slot. The left side order is `:page_nav_left`, then the back row, then this slot. Any one of the three draws the left side and the top nav. TopNav's left section is `flex items-center gap-2`, so the siblings sit side by side. An empty slot adds no wrapper.
 - `recording_studio_page_nav_right { ... }` — custom HTML in that same right slot, before the button group. `content_for :page_nav_right` sets the same slot. The back row, `:page_nav_left`, `:page_nav_left_after`, the group, or `:page_nav_right` each draw the top nav. TopNav's right section is `flex items-center justify-end gap-2`, so the two siblings sit side by side.

@@ -944,7 +944,7 @@ Flatpack paints that image as the page backdrop. A blank slot skips it.
 `recording_studio_default_background_image`. Any other non-blank string is
 the image path.
 The layout calls `flat_pack_page_nav_tag` and one `page_nav_button_group`
-(`variant: :outlined`, ghost `sm` for every role, `collapse: :menu`) inside
+(`variant: :outlined`, ghost `md` for every role, `collapse: :menu`) inside
 `FlatPack::TopNav::Component.new(padding: :none, size: :lg)`. It also reads
 `content_for(:page_nav_left)`, `content_for(:page_nav_left_after)`, and
 `content_for(:page_nav_right)`. In TopNav's left section

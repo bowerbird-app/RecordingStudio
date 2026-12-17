@@ -1,5 +1,17 @@
 # Upgrade Guide
 
+## Upgrading To 7.13.2
+
+No migration is required.
+
+The default layout passes `size: :md` for every `page_nav_button_group` role. `primary`, `secondary`, and `destructive` stay `style: :ghost`. `variant` stays `:outlined` and `collapse` stays `:menu`. Those buttons match the `:md` PageNav back button.
+
+A host that copied `app/views/recording_studio/shared/_default_layout.html.erb` and still passes `size: :sm` keeps the shorter buttons. Change those three entries to `size: :md`.
+
+Development and dummy Gemfiles pin `flat_pack` tag `v0.3.8`. The gemspec floor stays `>= 0.1.315`. A host can stay on an older tag that meets that floor. `size: :md` is valid on 0.2.0.
+
+The dummy Tailwind entry scans that checkout. A host that copied the old `@source` path should point it at the `v0.3.8` checkout so `px-[var(--control-padding-x-md)]` and `py-[var(--control-padding-y-md)]` are emitted.
+
 ## Upgrading To 7.13.1
 
 No migration. Pages that set `:title` and `:subtitle` with `content_for` stay the same, except an apostrophe or `&` now renders as that character in the heading, the subtitle, `<title>`, `og:title`, and `og:site_name`.
@@ -2053,7 +2065,7 @@ the right. The bar shares the column and sits above the title. `<html>` is
 `data-theme="rounded"`.
 
 `flat_pack` >= 0.1.315 is required. It is not on RubyGems. The development
-Gemfile pins `https://github.com/bowerbird-app/flatpack.git` tag `v0.2.0`.
+Gemfile pins `https://github.com/bowerbird-app/flatpack.git` tag `v0.3.8`.
 Hosts moving to 0.2 must remove the manual `flat_pack/heroicons` importmap
 pin and any `flat-pack--icon` controller registration.
 

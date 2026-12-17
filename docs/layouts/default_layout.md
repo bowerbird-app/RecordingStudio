@@ -17,7 +17,7 @@ after them. Page actions and custom right-side HTML sit on the right.
 > **Prerequisite:** `flat_pack` >= 0.1.315 is required. The layout renders
 > Flatpack components directly. `flat_pack` is not on RubyGems. The gemspec
 > declares the dependency, and the host Gemfile supplies the git source
-> (`https://github.com/bowerbird-app/flatpack.git`, tag `v0.2.0`). Hosts
+> (`https://github.com/bowerbird-app/flatpack.git`, tag `v0.3.8`). Hosts
 > moving to 0.2 remove the manual `flat_pack/heroicons` importmap pin and
 > any `flat-pack--icon` controller registration.
 
@@ -36,7 +36,7 @@ after them. Page actions and custom right-side HTML sit on the right.
   `flex items-center gap-2`, so those siblings sit side by side. Any one
   of the three is enough to draw the left side and the top nav. An empty
   slot renders nothing, and a single item has no extra wrapper.
-- One `page_nav_button_group` (`variant: :outlined`, ghost `sm` for every
+- One `page_nav_button_group` (`variant: :outlined`, ghost `md` for every
   role, `collapse: :menu`) for `register_page_nav` entries. An empty bucket
   renders nothing. Outlined does not restyle the children, so primary stays
   ghost, the same as the other roles. The group uses Flatpack's default
