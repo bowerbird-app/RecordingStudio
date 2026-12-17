@@ -56,6 +56,24 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
     assert_select "html[lang=ar][dir=rtl][data-theme=rounded]", count: 1
   end
 
+  test "default layout page nav buttons use medium size for every role" do
+    styles = page_nav_button_group_styles(default_layout_source)
+
+    assert_includes styles, "primary: {style: :ghost, size: :md}"
+    assert_includes styles, "secondary: {style: :ghost, size: :md}"
+    assert_includes styles, "destructive: {style: :ghost, size: :md}"
+    refute_includes styles, "size: :sm"
+    assert_equal 3, styles.scan("size: :md").length
+
+    get layout_demo_path, headers: modern_headers
+
+    assert_response :success
+    assert_medium_page_action(recordings_path, "Publish")
+    assert_medium_page_action(new_workspace_path, "Create workspace")
+    assert_medium_page_action(events_path, "Delete")
+    assert_select "nav button[aria-label='Go back'][class*='button-round-size-md']", count: 1
+  end
+
   test "show keeps the back row as the only left child" do
     get layout_demo_path, headers: modern_headers
 
@@ -372,6 +390,24 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
 
   def default_layout_source
     File.read(RecordingStudio::Engine.root.join("app/views/recording_studio/shared/_default_layout.html.erb"))
+  end
+
+  def page_nav_button_group_styles(source)
+    source[/page_buttons = page_nav_button_group\(\n(.*?)\n  \)/m, 1]
+  end
+
+  def assert_medium_page_action(href, text)
+    %w[row panel].each do |slot|
+      link = css_select("header .fp-button-group-menu__#{slot} a[href='#{href}']").find { |node| node.text.squish == text }
+
+      assert link, "missing #{slot} page action #{text}"
+      classes = link["class"].to_s
+      assert_includes classes, "px-[var(--button-padding-x-md)]"
+      assert_includes classes, "py-[var(--button-padding-y-md)]"
+      refute_includes classes, "button-padding-y-sm"
+      refute_includes classes, "fp-type-size-sm"
+      assert_equal "ghost", link["data-fp-style"]
+    end
   end
 
   def assert_layout_content_reads(source)

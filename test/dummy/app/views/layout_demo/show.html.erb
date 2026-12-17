@@ -2,7 +2,9 @@
 <% content_for :title, "Default Layout Demo" %>
 <% content_for :subtitle, "Back, close, and the page actions sit in the top bar." %>
 <% flat_pack_page_nav(round: true, style: :default, anchor_href: workspaces_path, anchor_tooltip: "Close demo") %>
+<% register_page_nav "Publish", recordings_path, role: :primary %>
 <% register_page_nav "Create workspace", new_workspace_path, role: :secondary %>
+<% register_page_nav "Delete", events_path, role: :destructive %>
 
 <% default_layout_head do %>
   <meta name="recording-studio-demo" content="default-layout">
