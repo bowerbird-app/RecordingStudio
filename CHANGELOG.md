@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.13.2] - 2026-12-17
+
+### Fixed
+
+* The default layout's `page_nav_button_group` uses `size: :md` for `primary`, `secondary`, and `destructive`. Those ghost buttons match the `:md` PageNav back button. Style stays `:ghost`, variant stays `:outlined`, and collapse stays `:menu`.
+
+### Changed
+
+* Development and dummy Gemfiles pin `flat_pack` tag `v0.3.8`. The gemspec floor stays `>= 0.1.315`.
+
+### Upgrade notes
+
+- No migration.
+- A host layout that copied the `styles:` hash and still passes `size: :sm` keeps the shorter buttons. Set each role to `size: :md`.
+- A host can stay on a `flat_pack` tag that satisfies `>= 0.1.315`. `size: :md` is valid on 0.2.0. The development apps pin 0.3.8.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7132).
+
 ## [7.13.1] - 2026-12-14
 
 ### Fixed

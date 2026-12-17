@@ -14,17 +14,17 @@ class FlatPackDependencyTest < ActiveSupport::TestCase
   test "development gemfiles pin flat_pack release tags" do
     root = RecordingStudio::Engine.root
 
-    assert_includes File.read(root.join("Gemfile")), 'tag: "v0.2.0"'
-    assert_includes File.read(root.join("test/dummy/Gemfile")), 'tag: "v0.2.0"'
+    assert_includes File.read(root.join("Gemfile")), 'tag: "v0.3.8"'
+    assert_includes File.read(root.join("test/dummy/Gemfile")), 'tag: "v0.3.8"'
   end
 
   test "resolved flat_pack and view_component match this checkout" do
     root = RecordingStudio::Engine.root
 
-    assert_equal "7.13.1", RecordingStudio::VERSION
+    assert_equal "7.13.2", RecordingStudio::VERSION
     assert_includes File.read(root.join("Gemfile.lock")), "recording_studio (#{RecordingStudio::VERSION})"
     assert_includes File.read(root.join("test/dummy/Gemfile.lock")), "recording_studio (#{RecordingStudio::VERSION})"
-    assert_equal "0.2.0", FlatPack::VERSION
+    assert_equal "0.3.8", FlatPack::VERSION
     assert_equal "4.19.0", ViewComponent::VERSION::STRING
 
     source = RecordingStudio::Engine.root.join("app").to_s
