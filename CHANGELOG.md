@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.14.0] - 2026-12-18
+
+### Added
+
+* The default layout passes `page_transition` to `FlatPack::PageLayout`. `config.layout_page_transition` is `:none` or `:clear` and starts as `:none`. `:none` adds nothing. `:clear` connects `flat-pack--page-transition`. A page sets `content_for :page_transition, "clear"` or `"none"`. The slot wins. Any other slot value uses the config.
+
+### Changed
+
+* `flat_pack` is `>= 0.5.12`. Development and dummy Gemfiles pin tag `v0.5.12`. `page_transition:` on `PageLayout` landed in that release.
+
+### Upgrade notes
+
+- Pin `flat_pack` tag `v0.5.12` and run `bundle update flat_pack`. A tag older than 0.5.12 does not accept `page_transition:` and raises `ArgumentError`.
+- The default is `:none`, so a page that sets no slot renders the same HTML as 7.13.2.
+- Set `config.layout_page_transition = :clear` for the host, or `content_for :page_transition, "clear"` on one page. `"none"` turns it off on that page.
+- A host layout that replaces the default and should fade the column passes `page_transition:` to `FlatPack::PageLayout`.
+- The dummy Tailwind entry scans the `v0.5.12` checkout. A host that copied the old `@source` path should point it at that checkout.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7140).
+
 ## [7.13.2] - 2026-12-17
 
 ### Fixed

@@ -120,7 +120,8 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
       "safe_join([page_nav_left, back_row, page_nav_left_after].compact)",
       "safe_join([page_nav_right, page_buttons].compact)",
       "collapse: :menu", "padding: :none", "size: :lg", "variant: :outlined", "style: :ghost",
-      "FlatPack::PageLayout::Component", "width: page_width", "layout.background",
+      "FlatPack::PageLayout::Component", "width: page_width", "page_transition: page_transition",
+      "layout.background",
       'alt: ""', 'decoding: "async"', 'fetchpriority: "low"',
       "FlatPack::TopNav::Component", "FlatPack::PageTitle::Component", "FlatPack::Flash::Component",
       "flat_pack/variables", "flat_pack/application", "flat_pack/rich_text",
@@ -366,6 +367,63 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
     assert_toast_flash
   end
 
+  test "default page transition omits the flatpack controller" do
+    get layout_demo_path, headers: modern_headers
+
+    assert_response :success
+    assert_not_includes @response.body, "flat-pack--page-transition"
+  end
+
+  test "layout_page_transition clear connects the flatpack controller" do
+    original = RecordingStudio.configuration.layout_page_transition
+    RecordingStudio.configuration.layout_page_transition = :clear
+
+    get layout_demo_path, headers: modern_headers
+
+    assert_response :success
+    assert_select "[data-controller='flat-pack--page-transition']", count: 1
+  ensure
+    RecordingStudio.configuration.layout_page_transition = original
+  end
+
+  test "content_for page_transition clear wins over the configured default" do
+    get layout_demo_contract_path(page_transition: "clear"), headers: modern_headers
+
+    assert_response :success
+    assert_select "[data-controller='flat-pack--page-transition']", count: 1
+  end
+
+  test "content_for page_transition none wins over layout_page_transition clear" do
+    original = RecordingStudio.configuration.layout_page_transition
+    RecordingStudio.configuration.layout_page_transition = :clear
+
+    get layout_demo_contract_path(page_transition: "none"), headers: modern_headers
+
+    assert_response :success
+    assert_not_includes @response.body, "flat-pack--page-transition"
+  ensure
+    RecordingStudio.configuration.layout_page_transition = original
+  end
+
+  test "an unknown page_transition falls back to the configured default" do
+    original = RecordingStudio.configuration.layout_page_transition
+    RecordingStudio.configuration.layout_page_transition = :clear
+
+    get layout_demo_contract_path(page_transition: "banner"), headers: modern_headers
+
+    assert_response :success
+    assert_select "[data-controller='flat-pack--page-transition']", count: 1
+  ensure
+    RecordingStudio.configuration.layout_page_transition = original
+  end
+
+  test "an unknown page_transition falls back to none when that is the config" do
+    get layout_demo_contract_path(page_transition: "banner"), headers: modern_headers
+
+    assert_response :success
+    assert_not_includes @response.body, "flat-pack--page-transition"
+  end
+
   test "an empty flash renders neither toasts nor inline alerts" do
     get layout_demo_path, headers: modern_headers
 
@@ -409,7 +467,7 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
   end
 
   def assert_layout_content_reads(source)
-    %w[title subtitle background_image page_width flash_style].each do |slot|
+    %w[title subtitle background_image page_width flash_style page_transition].each do |slot|
       assert_includes source, "recording_studio_layout_content(:#{slot})"
     end
   end

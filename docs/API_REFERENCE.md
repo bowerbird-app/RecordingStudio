@@ -380,6 +380,7 @@ Use `RecordingStudio.configure` to access these settings.
 | `default_background_image` / `default_background_image=` | `String` | `String` | Logical path or URL of the shared page backdrop. Defaults to `RecordingStudio::DEFAULT_BACKGROUND_IMAGE` (`"recording_studio/default_background.svg"`). `merge!` accepts the same key from `config/recording_studio.yml` and `config.x.recording_studio`. |
 | `layout` / `layout=` | `nil`, `false`, layout name `String`, or a callable | the stored value | Host layout used when a gem's `recording_studio_layout` block returns `nil`. A callable is invoked as `call(controller:)`. `nil` means `RecordingStudio::DEFAULT_LAYOUT`. `false` means no layout. A blank string, a positional callable, or any other value raises `ArgumentError`. |
 | `layout_flash_style` / `layout_flash_style=` | `:toast` or `:inline` | symbol | Default flash treatment in the core layout. `:toast` renders `FlatPack::Flash` as toasts. `:inline` renders in-page notices and alerts. Default `:toast`. A string of either name is stripped and accepted. Anything else raises `ArgumentError`. A page slot `content_for :flash_style` wins. `merge!` accepts the same key. |
+| `layout_page_transition` / `layout_page_transition=` | `:none` or `:clear` | symbol | Default page transition in the core layout. `:none` passes `page_transition: :none` and adds no controller. `:clear` connects `flat-pack--page-transition` on `FlatPack::PageLayout`. Default `:none`. A string of either name is stripped and accepted. Anything else raises `ArgumentError`. A page slot `content_for :page_transition` wins when it is `none` or `clear`. `merge!` accepts the same key. |
 | `gate_deny_display` / `gate_deny_display=` | `:auto` or `:page` | symbol | How `recording_studio_deny` answers inside a Turbo frame. `:auto` renders the deny panel in the frame. `:page` asks Turbo to reload the action as a full page, which then redirects. Default `:auto`. A string of either name is stripped and accepted. Anything else raises `ArgumentError`. `details[:display]` on the deny wins when it is `auto` or `page`. `merge!` accepts the same key. |
 | `resolved_layout(controller:, default:)` | `controller:` keyword; optional `default:` | layout name or `false` | Resolves `configuration.layout` for one controller. `nil` (including a callable that returns `nil`) returns `default`, which defaults to `RecordingStudio::DEFAULT_LAYOUT`. `false` is returned as `false`. A positional call raises `ArgumentError`. |
 
@@ -898,7 +899,7 @@ Public layout:
 | `app/views/recording_studio/_default_layout_body_end.html.erb` | partial |  | Renders after the page layout and before `</body>` when the partial is on the view path. |
 | `content_for :body_end` | block or string |  | Renders after the body-end partial, still inside `<body>`. |
 | `recording_studio_seo_description(text)` | description string | `nil` | Sets `<meta name="description">` and `og:description`. |
-| `recording_studio_layout_content(slot)` | a `content_for` name, such as `:title` | stripped HTML-safe string, or `nil` | Reads a layout slot. `content_for` escapes on store. `strip` would drop that flag and escape the text again, so the helper keeps the stripped value HTML-safe. A blank slot is `nil`. The default layout uses it for `:title`, `:subtitle`, `:background_image`, `:page_width`, and `:flash_style`. |
+| `recording_studio_layout_content(slot)` | a `content_for` name, such as `:title` | stripped HTML-safe string, or `nil` | Reads a layout slot. `content_for` escapes on store. `strip` would drop that flag and escape the text again, so the helper keeps the stripped value HTML-safe. A blank slot is `nil`. The default layout uses it for `:title`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`. |
 
 ### Background
 
@@ -922,6 +923,12 @@ Public layout:
 | `recording_studio_flash_style(style)` | `:toast`, `:inline`, or the same strings | `nil` | Sets `content_for :flash_style`. A blank value stores nothing. |
 | `content_for :flash_style, style` | `"toast"` or `"inline"` |  | Same slot, without the helper. The page slot wins over `configuration.layout_flash_style`. Any other value uses that config. |
 
+### Page transition
+
+| Method | Takes | Returns | Why it exists |
+| --- | --- | --- | --- |
+| `content_for :page_transition, transition` | `"none"` or `"clear"` |  | Sets the page slot. The slot wins over `configuration.layout_page_transition` when the value is `none` or `clear`. Any other value uses that config, which defaults to `:none`. `:clear` connects `flat-pack--page-transition`. `:none` adds nothing. |
+
 ### Page nav
 
 Flatpack owns the back row and the button group. Recording Studio adds a slot before that row, a slot after it, and a slot on the right. Call these from the view. The layout renders them.
@@ -935,7 +942,7 @@ Flatpack owns the back row and the button group. Recording Studio adds a slot be
 | `recording_studio_page_nav_left_after(&block)` | block | `nil` | Writes the block to `content_for :page_nav_left_after`. |
 | `recording_studio_page_nav_right(&block)` | block | `nil` | Writes the block to `content_for :page_nav_right`. |
 
-The layout is `FlatPack::PageLayout`. `width` comes from `:page_width` and defaults to `:default`. `top_nav_width`
+The layout is `FlatPack::PageLayout`. `width` comes from `:page_width` and defaults to `:default`. `page_transition` comes from `:page_transition` when that value is `none` or `clear`, otherwise from `configuration.layout_page_transition`, which defaults to `:none`. `top_nav_width`
 and `content_scroll` stay at their defaults (`:content` and `:below`). When
 `content_for(:background_image)` is present, the layout fills
 `layout.background` with one decorative `image_tag` (`alt=""`, `decoding="async"`, `fetchpriority="low"`, no `loading` attribute).
@@ -967,6 +974,7 @@ round buttons with `data-fp-style="default"`. `<html>` uses `recording_studio_ht
 <% recording_studio_background_image %>
 <% recording_studio_background_image("/photos/cover.png") %>
 <% recording_studio_page_width(:wide) %>
+<% content_for :page_transition, "clear" %>
 <% register_page_nav "New workspace", new_workspace_path, role: :primary, icon: :plus %>
 <% recording_studio_page_nav_left do %>
   <%= render FlatPack::Button::Component.new(text: "Studio", style: :ghost, size: :sm, href: root_path) %>

@@ -14,12 +14,13 @@ or `:page_nav_right`, the layout draws one
 `:page_nav_left` sits before back and close. `:page_nav_left_after` sits
 after them. Page actions and custom right-side HTML sit on the right.
 
-> **Prerequisite:** `flat_pack` >= 0.1.315 is required. The layout renders
-> Flatpack components directly. `flat_pack` is not on RubyGems. The gemspec
+> **Prerequisite:** `flat_pack` >= 0.5.12 is required. The layout renders
+> Flatpack components directly and passes `page_transition:` to
+> `FlatPack::PageLayout`. `flat_pack` is not on RubyGems. The gemspec
 > declares the dependency, and the host Gemfile supplies the git source
-> (`https://github.com/bowerbird-app/flatpack.git`, tag `v0.3.8`). Hosts
-> moving to 0.2 remove the manual `flat_pack/heroicons` importmap pin and
-> any `flat-pack--icon` controller registration.
+> (`https://github.com/bowerbird-app/flatpack.git`, tag `v0.5.12`). Hosts
+> that still pin a manual `flat_pack/heroicons` importmap entry, or register
+> `flat-pack--icon`, remove both. Icons render on the server.
 
 ## What it provides
 
@@ -73,6 +74,11 @@ after them. Page actions and custom right-side HTML sit on the right.
   messages in the page. Inline mode stacks them with `FlatPack::Flash`
   `as: :alert` above the title. A `Grid` `gap: :lg` separates that stack,
   the title, and the page. An empty flash renders neither.
+- Page transitions stay off. `content_for :page_transition, "clear"` or
+  `RecordingStudio.configuration.layout_page_transition = :clear` passes
+  `:clear` to `FlatPack::PageLayout`, which connects
+  `flat-pack--page-transition`. `"none"` and the default `:none` add
+  nothing. The page slot wins. Any other slot value uses the config.
 - `<html>` `lang` from `I18n.locale` in BCP 47 form (`pt_BR` becomes `pt-BR`), `dir` from `recording_studio.direction` (`ltr`, `rtl`, or `auto`; anything else is `ltr`), and `data-theme="rounded"`. `recording_studio_html_attributes` returns those attributes. English ships `recording_studio.direction: ltr`.
 - Document title and site-name fallback from
   `RecordingStudio.configuration.app_name`.
@@ -166,6 +172,7 @@ provide the same surroundings.
 | `:background_image` | `recording_studio_background_image` or `content_for :background_image` | Decorative image in `layout.background`. No argument, `true`, `:default`, `"true"`, or `"default"` uses the shared image. A path uses that image. `false`, `nil`, `""`, and `"false"` skip it. |
 | `:page_width` | `recording_studio_page_width` or `content_for :page_width, width` | `FlatPack::PageLayout` `width:` (`:narrow`, `:default`, `:wide`, `:full`) |
 | `:flash_style` | `recording_studio_flash_style` or `content_for :flash_style, "inline"` | `"toast"` or `"inline"`. The page slot wins over `configuration.layout_flash_style`. Any other value uses that config, which defaults to `:toast`. |
+| `:page_transition` | `content_for :page_transition, "clear"` | `"none"` or `"clear"`. The page slot wins over `configuration.layout_page_transition`. Any other value uses that config, which defaults to `:none`. `:clear` connects `flat-pack--page-transition`. `:none` adds nothing. |
 | `:page_nav_left` | `recording_studio_page_nav_left` or `content_for :page_nav_left` | Before the back row in `nav.left` |
 | `:page_nav_left_after` | `recording_studio_page_nav_left_after` or `content_for :page_nav_left_after` | After the back row in `nav.left` |
 | `:page_nav_right` | `recording_studio_page_nav_right` or `content_for :page_nav_right` | Before the button group in `nav.right` |
@@ -205,7 +212,7 @@ Order:
    it cannot print above `<!DOCTYPE html>`. `content_for` in the partial is
    kept.
 3. The layout reads `:title`, `:subtitle`, `:background_image`,
-   `:page_width`, and `:flash_style` with `recording_studio_layout_content`.
+   `:page_width`, `:flash_style`, and `:page_transition` with `recording_studio_layout_content`.
    It also reads `:page_nav_left`, `:page_nav_left_after`, and
    `:page_nav_right`.
 4. The page body is placed in the shell.
@@ -219,9 +226,10 @@ The before partial runs after the page, so a later `content_for` appends.
 way: the page HTML, then the partial's HTML. The layout then places the
 combined `:page_nav_right` before the button group.
 
-`:title`, `:subtitle`, `:background_image`, `:page_width`, and `:flash_style`
-hold one value. Set one from the before partial only when the page left it
-blank. `content_for :title, "Host", flush: true` replaces the page value.
+`:title`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`,
+and `:page_transition` hold one value. Set one from the before partial only
+when the page left it blank. `content_for :title, "Host", flush: true`
+replaces the page value.
 
 ```erb
 <% content_for :background_image, "/photos/cover.jpg" unless content_for?(:background_image) %>
@@ -267,7 +275,7 @@ Recording Studio still provides:
 - `recording_studio_background_image(url = :default)`
 - `recording_studio_page_width(width)`
 - `recording_studio_flash_style(style)`
-- `recording_studio_layout_content(slot)` — `content_for(slot)` stripped, still HTML-safe, or `nil` when blank. The layout uses it for `:title`, `:subtitle`, `:background_image`, `:page_width`, and `:flash_style`.
+- `recording_studio_layout_content(slot)` — `content_for(slot)` stripped, still HTML-safe, or `nil` when blank. The layout uses it for `:title`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`.
 
 Flatpack provides the page nav:
 
@@ -293,6 +301,7 @@ and close. `recording_studio_page_nav_left` is the slot before that row.
 | Background | Omitted when `:background_image` is blank or `"false"`. `"true"` and `"default"` use `configuration.default_background_image`. Any other value is one decorative image in `layout.background` (`decoding="async"`, `fetchpriority="low"`, no `loading`). |
 | Page width | `:default` when `:page_width` is blank. Otherwise `:narrow`, `:default`, `:wide`, or `:full`. |
 | Flash | Toasts when `:flash_style` is blank or `"toast"`, and when `configuration.layout_flash_style` is `:toast`. Inline alerts when the slot or the config is `inline`. An unknown slot value uses the config. An empty flash renders nothing. |
+| Page transition | Off when `:page_transition` is blank or `"none"`, and when `configuration.layout_page_transition` is `:none`. `flat-pack--page-transition` when the slot or the config is `clear`. An unknown slot value uses the config. |
 | `og:title` | Same as `<title>` |
 | `og:site_name` | `RecordingStudio.configuration.app_name` → page title |
 | Back and close | Whatever `flat_pack_page_nav` stored. No call and no `return_to` means no row. Flatpack's own labels apply unless the view passes a tooltip. `:page_nav_left` renders before that row when the slot is set. `:page_nav_left_after` renders after it when that slot is set. |
@@ -435,6 +444,31 @@ is accepted. Anything else raises `ArgumentError`. `merge!` accepts
 The title and the page body render once. They do not move when the flash
 is empty. Inline messages sit in a `Grid` `gap: :lg` with the title and the
 page. Toast messages do not, because the region is fixed.
+
+## Page transition
+
+`FlatPack::PageLayout` takes `page_transition:`. The layout passes `:none`
+or `:clear`. `:none` adds nothing. `:clear` connects
+`flat-pack--page-transition`, so a Turbo visit hides the column while the
+next page loads. The top bar stays.
+
+```erb
+<% content_for :page_transition, "clear" %>
+```
+
+`"none"` turns it off on that page. A blank slot uses
+`RecordingStudio.configuration.layout_page_transition`, which starts as
+`:none`. Any other slot value uses that config too.
+
+```ruby
+RecordingStudio.configure do |config|
+  config.layout_page_transition = :clear
+end
+```
+
+`:none` and `:clear` are the only config values. A string of either name
+is accepted. Anything else raises `ArgumentError`. `merge!` accepts
+`layout_page_transition` from `config/recording_studio.yml`.
 
 ## SEO
 

@@ -8,6 +8,7 @@ module RecordingStudio
     REMOVED_CONFIGURATION_KEYS = %w[features].freeze
     DEFAULT_MAX_METADATA_BYTES = 16_384
     LAYOUT_FLASH_STYLES = %i[toast inline].freeze
+    LAYOUT_PAGE_TRANSITIONS = %i[none clear].freeze
     GATE_DENY_DISPLAYS = %i[auto page].freeze
 
     attr_accessor(
@@ -32,6 +33,7 @@ module RecordingStudio
                 :configured_type_names,
                 :gate_overrides,
                 :layout_flash_style,
+                :layout_page_transition,
                 :gate_deny_display
 
     def initialize # rubocop:disable Metrics/AbcSize
@@ -56,6 +58,7 @@ module RecordingStudio
       @app_name = "RecordingStudio"
       @layout = nil
       @layout_flash_style = :toast
+      @layout_page_transition = :none
       @gate_deny_display = :auto
       @default_background_image = RecordingStudio::DEFAULT_BACKGROUND_IMAGE
     end
@@ -72,6 +75,15 @@ module RecordingStudio
       raise ArgumentError, "layout_flash_style must be :toast or :inline" unless LAYOUT_FLASH_STYLES.include?(style)
 
       @layout_flash_style = style
+    end
+
+    def layout_page_transition=(value)
+      transition = value.to_s.strip.to_sym
+      unless LAYOUT_PAGE_TRANSITIONS.include?(transition)
+        raise ArgumentError, "layout_page_transition must be :none or :clear"
+      end
+
+      @layout_page_transition = transition
     end
 
     def layout=(value)

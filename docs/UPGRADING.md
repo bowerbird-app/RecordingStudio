@@ -1,5 +1,39 @@
 # Upgrade Guide
 
+## Upgrading To 7.14.0
+
+No migration for recordings.
+
+The default layout passes `page_transition` to `FlatPack::PageLayout`. `RecordingStudio.configuration.layout_page_transition` is `:none` or `:clear`. The default is `:none`, which adds no controller. `:clear` renders `data-controller="flat-pack--page-transition"`.
+
+A page overrides the config:
+
+```erb
+<% content_for :page_transition, "clear" %>
+```
+
+`"none"` turns the transition off on that page. The slot wins. Any other value uses the config.
+
+```ruby
+RecordingStudio.configure do |config|
+  config.layout_page_transition = :clear
+end
+```
+
+`:none` and `:clear` are the only config values. A string of either name is stripped and accepted. Anything else raises `ArgumentError`. `merge!` accepts `layout_page_transition` from `config/recording_studio.yml`.
+
+This release requires `flat_pack` >= 0.5.12. `PageLayout` gained `page_transition:` in that release. An older tag raises `ArgumentError` when the layout renders. Development and dummy Gemfiles pin tag `v0.5.12`.
+
+```ruby
+gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.12"
+```
+
+Then `bundle update flat_pack`.
+
+A host layout that copied `app/views/recording_studio/shared/_default_layout.html.erb` and should fade the column on a Turbo visit passes the same keyword. Omit it and that copy stays as it is.
+
+The dummy Tailwind entry scans the `v0.5.12` checkout. A host that copied the old `@source` path should point it at that checkout.
+
 ## Upgrading To 7.13.2
 
 No migration is required.
@@ -2064,10 +2098,14 @@ the left as two round buttons. One outlined page-action button group sits on
 the right. The bar shares the column and sits above the title. `<html>` is
 `data-theme="rounded"`.
 
-`flat_pack` >= 0.1.315 is required. It is not on RubyGems. The development
-Gemfile pins `https://github.com/bowerbird-app/flatpack.git` tag `v0.3.8`.
-Hosts moving to 0.2 must remove the manual `flat_pack/heroicons` importmap
-pin and any `flat-pack--icon` controller registration.
+`flat_pack` >= 0.5.12 is required. It is not on RubyGems. The development
+Gemfile pins `https://github.com/bowerbird-app/flatpack.git` tag `v0.5.12`.
+`PageLayout` takes `page_transition:` (`:none` or `:clear`). The default
+layout reads `content_for :page_transition` and falls back to
+`configuration.layout_page_transition`, which starts as `:none`. Hosts
+that still have a manual `flat_pack/heroicons` importmap pin, or a
+`flat-pack--icon` controller registration, remove both. Icons render on
+the server.
 
 ```erb
 <% content_for :title, "Workspaces" %>

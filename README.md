@@ -1337,16 +1337,16 @@ PostgreSQL on each boot. Rebuild with Draft off to load a new pack. See
 
 ## Shared Layout
 
-`flat_pack` (>= 0.1.315) is a required dependency. It is not published on
+`flat_pack` (>= 0.5.12) is a required dependency. It is not published on
 RubyGems. The gemspec declares it, and the Gemfile supplies the git source:
 
 ```ruby
-gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.3.8"
+gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.12"
 ```
 
-The gemspec still allows `flat_pack` `>= 0.1.315`. Hosts moving to 0.2 remove
-the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon`
-controller registration.
+`PageLayout` `page_transition:` landed in 0.5.12. Hosts that still have a
+manual `flat_pack/heroicons` importmap pin, or a `flat-pack--icon` controller
+registration, remove both. Icons render on the server.
 
 RecordingStudio ships one public layout:
 
@@ -1388,7 +1388,7 @@ RecordingStudioLibrary.configuration.library_layout = "library"
 Configure the page from the view:
 
 - `content_for :title` and `content_for :subtitle` — document title and `FlatPack::PageTitle`. The layout reads them with `recording_studio_layout_content`, which strips the slot and keeps it HTML-safe.
-- `recording_studio_layout_content(slot)` — stripped `content_for` for a layout slot, still HTML-safe, or `nil` when blank. Also used for `:background_image`, `:page_width`, and `:flash_style`.
+- `recording_studio_layout_content(slot)` — stripped `content_for` for a layout slot, still HTML-safe, or `nil` when blank. Also used for `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`.
 - `flat_pack_page_nav(round: true, style: :default, ...)` — back and close as two round buttons with `data-fp-style="default"`. The layout renders `flat_pack_page_nav_tag` on the left of `TopNav`.
 - `register_page_nav "Label", path, role: :primary` — page actions. The layout renders one `page_nav_button_group` (`variant: :outlined`, ghost `md` for every role, `collapse: :menu`) on the right of `FlatPack::TopNav::Component.new(padding: :none, size: :lg)`. `PageLayout` uses the default `top_nav_width: :content` and `content_scroll: :below`, so that row shares the content column and sits above the title.
 - `recording_studio_page_nav_left { ... }` — custom HTML in the left slot, before the back row. `content_for :page_nav_left` sets the same slot.
@@ -1400,6 +1400,7 @@ Configure the page from the view:
 - `recording_studio_seo_description(text)` — description and `og:description`
 - `recording_studio_background_image(url)` — decorative image in `FlatPack::PageLayout`'s `background` slot. `content_for :background_image, url` sets the same slot. A blank URL leaves the page without a backdrop.
 - `recording_studio_page_width(width)` — `FlatPack::PageLayout` width. `content_for :page_width, width` sets the same slot. Names are `:narrow`, `:default`, `:wide`, and `:full`. A blank value stays `:default`.
+- `content_for :page_transition, "clear"` — connect `flat-pack--page-transition` on this page. `"none"` leaves it off. The slot wins over `configuration.layout_page_transition` when the value is `none` or `clear`. Any other value uses that config, which defaults to `:none`.
 
 Set a custom app name for `<title>` and `og:site_name` fallback:
 

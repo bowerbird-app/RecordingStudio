@@ -67,6 +67,29 @@ class RecordingStudioTest < Minitest::Test
     assert_equal :toast, configuration.layout_flash_style
   end
 
+  def test_layout_page_transition_defaults_to_none_and_rejects_unknown_values
+    configuration = RecordingStudio::Configuration.new
+
+    assert_equal :none, configuration.layout_page_transition
+    assert_equal :none, RecordingStudio.configuration.layout_page_transition
+
+    configuration.layout_page_transition = :clear
+    assert_equal :clear, configuration.layout_page_transition
+
+    configuration.layout_page_transition = "clear"
+    assert_equal :clear, configuration.layout_page_transition
+
+    configuration.layout_page_transition = " none "
+    assert_equal :none, configuration.layout_page_transition
+
+    configuration.merge!("layout_page_transition" => "clear")
+    assert_equal :clear, configuration.layout_page_transition
+
+    error = assert_raises(ArgumentError) { configuration.layout_page_transition = :banner }
+    assert_equal "layout_page_transition must be :none or :clear", error.message
+    assert_equal :clear, configuration.layout_page_transition
+  end
+
   def test_layout_configuration_rejects_a_blank_name_and_a_non_callable
     assert_nil RecordingStudio.configuration.layout
 
