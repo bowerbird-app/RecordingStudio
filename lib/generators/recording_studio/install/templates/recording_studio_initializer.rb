@@ -47,6 +47,11 @@ RecordingStudio.configure do |config|
   # Default flash in the core layout. :toast or :inline.
   # A page overrides this with content_for :flash_style, "inline".
   # config.layout_flash_style = :toast
+
+  # Default page transition in the core layout. :none or :clear.
+  # :none adds nothing. :clear connects flat-pack--page-transition.
+  # A page overrides this with content_for :page_transition, "clear".
+  # config.layout_page_transition = :none
 end
 
 # Example recordable registration, after the model declarations below exist:

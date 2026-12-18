@@ -1,9 +1,9 @@
 GIT
   remote: https://github.com/bowerbird-app/flatpack.git
-  revision: 4d87242cf1efa9731e7ed3baa8e7f6c790388b98
-  tag: v0.3.8
+  revision: 0dbdc1e858b2803bd66bca1711ece8f2bb52ee7b
+  tag: v0.5.12
   specs:
-    flat_pack (0.3.8)
+    flat_pack (0.5.12)
       pagy (~> 9.0)
       rails (>= 7.1, < 9)
       tailwind_merge (>= 1.5.2, < 2)
@@ -12,8 +12,8 @@ GIT
 PATH
   remote: ../..
   specs:
-    recording_studio (7.13.2)
-      flat_pack (>= 0.1.315)
+    recording_studio (7.14.0)
+      flat_pack (>= 0.5.12)
       rails (>= 8.1.4.1)
 
 GEM
@@ -475,7 +475,7 @@ CHECKSUMS
   erb (6.0.5) sha256=858e63488cb796c9daba8b6e9ff4b3879c395022049be9a66a8e00980e612eac
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
   et-orbi (1.4.0) sha256=6c7e3c90779821f9e3b324c5e96fda9767f72995d6ae435b96678a4f3e2de8bc
-  flat_pack (0.3.8)
+  flat_pack (0.5.12)
   fugit (1.13.0) sha256=a4f093fce740da52f216740a5041e2a594ea763cdb89e8b2754ca4399634ab18
   globalid (1.4.0) sha256=037f12fbf1d9d7a014d501c2d5c77356fd4ddd96d7a7991d6700bba96706f427
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
@@ -543,7 +543,7 @@ CHECKSUMS
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
   rbs (4.0.3) sha256=5a7bf70e2628549d9a1f44eae447b2cfe55968a9c60cfff52693a4bdcc020e14
   rdoc (8.0.0) sha256=03bf8c08a9639658855a0cfd77c0abca8325c227693f7f33f82957811348c469
-  recording_studio (7.13.2)
+  recording_studio (7.14.0)
   regexp_parser (2.12.0) sha256=35a916a1d63190ab5c9009457136ae5f3c0c7512d60291d0d1378ba18ce08ebb
   reline (0.6.3) sha256=1198b04973565b36ec0f11542ab3f5cfeeec34823f4e54cebde90968092b1835
   responders (3.2.0) sha256=89c2d6ac0ae16f6458a11524cae4a8efdceba1a3baea164d28ee9046bd3df55a
