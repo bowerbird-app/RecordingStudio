@@ -52,6 +52,11 @@ RecordingStudio.configure do |config|
   # :none adds nothing. :clear connects flat-pack--page-transition.
   # A page overrides this with content_for :page_transition, "clear".
   # config.layout_page_transition = :none
+
+  # Default page-transition loader in the core layout. true or false.
+  # The loader renders only when the page transition is :clear.
+  # A page replaces the spinner with content_for :page_transition_loader.
+  # config.layout_page_transition_loader = false
 end
 
 # Example recordable registration, after the model declarations below exist:

@@ -28,6 +28,7 @@ class InstallGeneratorTest < Rails::Generators::TestCase
     assert_file "config/initializers/recording_studio.rb", /allow_unauthorized_writes/
     assert_file "config/initializers/recording_studio.rb", /# config\.layout_page_transition = :none/
     assert_file "config/initializers/recording_studio.rb", /content_for :page_transition, "clear"/
+    assert_file "config/initializers/recording_studio.rb", /# config\.layout_page_transition_loader = false/
   ensure
     generator_class.define_method(:add_yaml_config?, original_prompt)
   end

@@ -84,6 +84,23 @@ class DefaultLayoutProbeController < ApplicationController
     ERB
   end
 
+  def loader
+    render inline: <<~'ERB', layout: true
+      <% content_for :title, "Loader title" %>
+      <% content_for :page_transition, params[:page_transition] if params[:page_transition].present? %>
+      <% if params[:page_transition_loader] == "slot" %>
+        <% content_for :page_transition_loader do %>
+          <p data-custom-page-transition-loader="slot">Slot loader</p>
+        <% end %>
+      <% elsif params[:page_transition_loader] == "helper" %>
+        <% recording_studio_page_transition_loader do %>
+          <p data-custom-page-transition-loader="helper">Helper loader</p>
+        <% end %>
+      <% end %>
+      <p data-recording-studio-main="true">Main content.</p>
+    ERB
+  end
+
   def filled
     render inline: <<~'ERB', layout: true
       <% content_for :title, "Page title" %>

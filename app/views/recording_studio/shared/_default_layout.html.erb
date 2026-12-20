@@ -31,6 +31,15 @@
   else
     rs_config.layout_page_transition
   end
+  custom_page_transition_loader = content_for(:page_transition_loader).presence
+  if custom_page_transition_loader.blank? && lookup_context.exists?("recording_studio/default_layout_page_transition_loader", [], true)
+    custom_page_transition_loader = render("recording_studio/default_layout_page_transition_loader").presence
+  end
+  page_transition_loader = if page_transition == :clear
+    custom_page_transition_loader.present? ? false : rs_config.layout_page_transition_loader
+  else
+    false
+  end
   document_title = recording_studio_layout_content(:document_title) || heading || app_name
   og_title = recording_studio_layout_content(:og_title) || document_title
   og_description_override = recording_studio_layout_content(:og_description)
@@ -85,7 +94,12 @@
   </head>
 
   <body class="bg-(--surface-page-background-color) text-(--surface-content-color)" data-recording-studio-default-layout="true">
-    <%= render FlatPack::PageLayout::Component.new(width: page_width, page_transition: page_transition) do |layout| %>
+    <%= render FlatPack::PageLayout::Component.new(width: page_width, page_transition: page_transition, page_transition_loader: page_transition_loader) do |layout| %>
+      <% if page_transition == :clear && custom_page_transition_loader.present? %>
+        <% layout.page_transition_loader do %>
+          <%= custom_page_transition_loader %>
+        <% end %>
+      <% end %>
       <% if background_image.present? %>
         <% layout.background do %>
           <%= image_tag background_image, alt: "", decoding: "async", fetchpriority: "low" %>

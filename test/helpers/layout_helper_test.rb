@@ -33,6 +33,13 @@ class LayoutHelperTest < ActionView::TestCase
     assert_includes content_for(:page_nav_right), 'href="/notes/new"'
   end
 
+  def test_recording_studio_page_transition_loader_sets_slot_and_returns_nil
+    result = recording_studio_page_transition_loader { tag.p("Still working") }
+
+    assert_nil result
+    assert_includes content_for(:page_transition_loader), "Still working"
+  end
+
   def test_default_layout_head_sets_head_slot_content
     default_layout_head { tag.meta(name: "demo", content: "1") }
 

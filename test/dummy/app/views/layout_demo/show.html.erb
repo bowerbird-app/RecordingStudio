@@ -1,5 +1,14 @@
 <% content_for :flash_style, @layout_flash_style if @layout_flash_style.present? %>
 <% content_for :page_transition, @layout_page_transition if @layout_page_transition.present? %>
+<% if @layout_page_transition_loader == "slot" %>
+  <% content_for :page_transition_loader do %>
+    <p data-custom-page-transition-loader="slot">Still working</p>
+  <% end %>
+<% elsif @layout_page_transition_loader == "helper" %>
+  <% recording_studio_page_transition_loader do %>
+    <p data-custom-page-transition-loader="helper">Still working</p>
+  <% end %>
+<% end %>
 <% content_for :title, "Default Layout Demo" %>
 <% content_for :subtitle, "Back, close, and the page actions sit in the top bar." %>
 <% flat_pack_page_nav(round: true, style: :default, anchor_href: workspaces_path, anchor_tooltip: "Close demo") %>

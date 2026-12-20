@@ -1337,16 +1337,18 @@ PostgreSQL on each boot. Rebuild with Draft off to load a new pack. See
 
 ## Shared Layout
 
-`flat_pack` (>= 0.5.12) is a required dependency. It is not published on
+`flat_pack` (>= 0.5.19) is a required dependency. It is not published on
 RubyGems. The gemspec declares it, and the Gemfile supplies the git source:
 
 ```ruby
-gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.12"
+gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.19"
 ```
 
-`PageLayout` `page_transition:` landed in 0.5.12. Hosts that still have a
-manual `flat_pack/heroicons` importmap pin, or a `flat-pack--icon` controller
-registration, remove both. Icons render on the server.
+`PageLayout` `page_transition:` landed in 0.5.12. `page_transition_loader:`
+and the `layout.page_transition_loader` slot landed in 0.5.19. Hosts that
+still have a manual `flat_pack/heroicons` importmap pin, or a
+`flat-pack--icon` controller registration, remove both. Icons render on
+the server.
 
 RecordingStudio ships one public layout:
 
@@ -1390,7 +1392,7 @@ Configure the page from the view:
 - `content_for :title` and `content_for :subtitle` — visible `FlatPack::PageTitle`. The layout reads them with `recording_studio_layout_content`, which strips the slot and keeps it HTML-safe. `<title>` uses `:title` unless `:document_title` is set.
 - `content_for :document_title` — optional `<title>` override. The visible heading stays `:title`.
 - `content_for :og_title`, `:og_description`, `:og_type`, and `:og_url` — optional Open Graph overrides. Blank slots keep the previous fallbacks.
-- `recording_studio_layout_content(slot)` — stripped `content_for` for a layout slot, still HTML-safe, or `nil` when blank. Also used for `:document_title`, `:og_title`, `:og_description`, `:og_type`, `:og_url`, `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`.
+- `recording_studio_layout_content(slot)` — stripped `content_for` for a layout slot, still HTML-safe, or `nil` when blank. Also used for `:document_title`, `:og_title`, `:og_description`, `:og_type`, `:og_url`, `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`. `:page_transition_loader` is HTML markup, so the layout reads `content_for(:page_transition_loader)` directly.
 - `flat_pack_page_nav(round: true, style: :default, ...)` — back and close as two round buttons with `data-fp-style="default"`. The layout renders `flat_pack_page_nav_tag` on the left of `TopNav`.
 - `register_page_nav "Label", path, role: :primary` — page actions. The layout renders one `page_nav_button_group` (`variant: :outlined`, ghost `md` for every role, `collapse: :menu`) on the right of `FlatPack::TopNav::Component.new(padding: :none, size: :lg)`. `PageLayout` uses the default `top_nav_width: :content` and `content_scroll: :below`, so that row shares the content column and sits above the title.
 - `recording_studio_page_nav_left { ... }` — custom HTML in the left slot, before the back row. `content_for :page_nav_left` sets the same slot.
@@ -1403,6 +1405,7 @@ Configure the page from the view:
 - `recording_studio_background_image(url)` — decorative image in `FlatPack::PageLayout`'s `background` slot. `content_for :background_image, url` sets the same slot. A blank URL leaves the page without a backdrop.
 - `recording_studio_page_width(width)` — `FlatPack::PageLayout` width. `content_for :page_width, width` sets the same slot. Names are `:narrow`, `:default`, `:wide`, and `:full`. A blank value stays `:default`.
 - `content_for :page_transition, "clear"` — connect `flat-pack--page-transition` on this page. `"none"` leaves it off. The slot wins over `configuration.layout_page_transition` when the value is `none` or `clear`. Any other value uses that config, which defaults to `:none`.
+- `recording_studio_page_transition_loader { ... }` — custom loader markup for a `:clear` transition. `content_for :page_transition_loader` sets the same slot. The slot wins over `app/views/recording_studio/_default_layout_page_transition_loader.html.erb`. When both are blank, `configuration.layout_page_transition_loader` chooses Flatpack's default spinner. That config starts as `false`. A `:none` transition never renders the loader.
 
 Set a custom app name for `<title>` and `og:site_name` fallback:
 
