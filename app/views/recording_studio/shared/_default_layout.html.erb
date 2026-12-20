@@ -31,7 +31,11 @@
   else
     rs_config.layout_page_transition
   end
-  document_title = heading || app_name
+  document_title = recording_studio_layout_content(:document_title) || heading || app_name
+  og_title = recording_studio_layout_content(:og_title) || document_title
+  og_description_override = recording_studio_layout_content(:og_description)
+  og_type = recording_studio_layout_content(:og_type) || "website"
+  og_url = recording_studio_layout_content(:og_url) || request.original_url
   back_row = flat_pack_page_nav_tag
   page_buttons = page_nav_button_group(
     styles: {
@@ -65,13 +69,16 @@
     <% end %>
     <%= yield :head %>
     <% seo_description = content_for(:seo_description) %>
+    <% og_description = og_description_override.presence || seo_description %>
     <% if seo_description.present? %>
       <meta name="description" content="<%= seo_description %>">
-      <meta property="og:description" content="<%= seo_description %>">
     <% end %>
-    <meta property="og:title" content="<%= document_title %>">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="<%= request.original_url %>">
+    <% if og_description.present? %>
+      <meta property="og:description" content="<%= og_description %>">
+    <% end %>
+    <meta property="og:title" content="<%= og_title %>">
+    <meta property="og:type" content="<%= og_type %>">
+    <meta property="og:url" content="<%= og_url %>">
     <% site_name = rs_config.respond_to?(:app_name) ? rs_config.app_name : nil %>
     <meta property="og:site_name" content="<%= site_name.presence || document_title %>">
     <%= javascript_importmap_tags if respond_to?(:javascript_importmap_tags) %>

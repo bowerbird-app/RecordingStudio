@@ -1,5 +1,33 @@
 # Upgrade Guide
 
+## Upgrading To 7.15.0
+
+No migration for recordings.
+
+The default layout reads five optional `content_for` slots with `recording_studio_layout_content`:
+
+- `:document_title` — `<title>` when present. Otherwise the layout still uses the heading, then `RecordingStudio.configuration.app_name`.
+- `:og_title` — `og:title` when present. Otherwise the document title, which already includes `:document_title`.
+- `:og_description` — `og:description` when present. Otherwise `:seo_description`.
+- `:og_type` — `og:type` when present. Otherwise `"website"`.
+- `:og_url` — `og:url` when present. Otherwise `request.original_url`.
+
+`FlatPack::PageTitle` still uses `:title`. `<meta name="description">` still uses `:seo_description` only. When neither `:og_description` nor `:seo_description` is present, `og:description` stays omitted.
+
+```erb
+<% content_for :title, "Field notes" %>
+<% content_for :document_title, "Field notes · Studio" %>
+<% content_for :og_title, "Packing list for the next shoot" %>
+<% content_for :og_description, "A short share description" %>
+<% content_for :og_type, "article" %>
+<% content_for :og_url, "https://example.test/notes" %>
+<% recording_studio_seo_description("Workspaces overview for your team") %>
+```
+
+A page that sets none of the new slots renders the same HTML as 7.14.0.
+
+A host layout that copied `app/views/recording_studio/shared/_default_layout.html.erb` and wants the same overrides reads those slots with `recording_studio_layout_content`.
+
 ## Upgrading To 7.14.0
 
 No migration for recordings.
