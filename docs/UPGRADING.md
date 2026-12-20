@@ -1,5 +1,44 @@
 # Upgrade Guide
 
+## Upgrading To 7.16.0
+
+No migration for recordings.
+
+The default layout can show a page-transition loader. `RecordingStudio.configuration.layout_page_transition_loader` is `true` or `false`. The default is `false`. The loader renders only when the resolved page transition is `:clear`. `true` uses Flatpack's default spinner.
+
+A page replaces that spinner:
+
+```erb
+<% content_for :page_transition_loader do %>
+  <p>Still working</p>
+<% end %>
+```
+
+`recording_studio_page_transition_loader` writes the same slot. When the slot is blank, the layout renders `app/views/recording_studio/_default_layout_page_transition_loader.html.erb` if that partial is on the view path. The page slot wins over the partial.
+
+```ruby
+RecordingStudio.configure do |config|
+  config.layout_page_transition = :clear
+  config.layout_page_transition_loader = true
+end
+```
+
+`true` and `false` are the only config values. Anything else raises `ArgumentError`. `merge!` accepts `layout_page_transition_loader` from `config/recording_studio.yml`.
+
+When the page transition is `:none`, the layout passes `page_transition_loader: false` and does not fill the slot. A page that sets `content_for :page_transition, "none"` stays safe even if the host turned the loader on or set custom markup.
+
+This release requires `flat_pack` >= 0.5.19. `PageLayout` gained `page_transition_loader:` and the `layout.page_transition_loader` slot in that release. An older tag raises `ArgumentError` when the layout renders. Development and dummy Gemfiles pin tag `v0.5.19`.
+
+```ruby
+gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.19"
+```
+
+Then `bundle update flat_pack`.
+
+A host layout that copied `app/views/recording_studio/shared/_default_layout.html.erb` and wants the same loader passes the same keyword and fills the slot only when the transition is `:clear`.
+
+The dummy Tailwind entry scans the `v0.5.19` checkout. A host that copied the old `@source` path should point it at that checkout.
+
 ## Upgrading To 7.15.0
 
 No migration for recordings.
@@ -2126,14 +2165,18 @@ the left as two round buttons. One outlined page-action button group sits on
 the right. The bar shares the column and sits above the title. `<html>` is
 `data-theme="rounded"`.
 
-`flat_pack` >= 0.5.12 is required. It is not on RubyGems. The development
-Gemfile pins `https://github.com/bowerbird-app/flatpack.git` tag `v0.5.12`.
-`PageLayout` takes `page_transition:` (`:none` or `:clear`). The default
-layout reads `content_for :page_transition` and falls back to
-`configuration.layout_page_transition`, which starts as `:none`. Hosts
-that still have a manual `flat_pack/heroicons` importmap pin, or a
-`flat-pack--icon` controller registration, remove both. Icons render on
-the server.
+`flat_pack` >= 0.5.19 is required. It is not on RubyGems. The development
+Gemfile pins `https://github.com/bowerbird-app/flatpack.git` tag `v0.5.19`.
+`PageLayout` takes `page_transition:` (`:none` or `:clear`) and
+`page_transition_loader:` (`true` or `false`). The default layout reads
+`content_for :page_transition` and falls back to
+`configuration.layout_page_transition`, which starts as `:none`. The
+loader stays off unless the transition is `:clear` and either
+`configuration.layout_page_transition_loader` is `true` or the page,
+helper, or `recording_studio/_default_layout_page_transition_loader`
+partial supplies markup. Hosts that still have a manual
+`flat_pack/heroicons` importmap pin, or a `flat-pack--icon` controller
+registration, remove both. Icons render on the server.
 
 ```erb
 <% content_for :title, "Workspaces" %>

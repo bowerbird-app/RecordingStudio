@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.16.0] - 2026-12-20
+
+### Added
+
+* The default layout can show a page-transition loader. `config.layout_page_transition_loader` is `true` or `false` and starts as `false`. The loader renders only when the resolved page transition is `:clear`. `true` uses Flatpack's default spinner. A page sets `content_for :page_transition_loader` or `recording_studio_page_transition_loader` to replace that spinner. When the slot is blank, `recording_studio/_default_layout_page_transition_loader` is used if that partial is on the view path. The slot wins over the partial. Custom markup fills `layout.page_transition_loader` and passes `page_transition_loader: false`. When the transition is `:none`, the layout passes `page_transition_loader: false` and does not fill the slot, so `content_for :page_transition, "none"` stays safe even if the host turned the loader on.
+
+### Changed
+
+* `flat_pack` is `>= 0.5.19`. Development and dummy Gemfiles pin tag `v0.5.19`. `page_transition_loader:` and the `layout.page_transition_loader` slot on `PageLayout` landed in that release.
+
+### Upgrade notes
+
+- Pin `flat_pack` tag `v0.5.19` and run `bundle update flat_pack`. A tag older than 0.5.19 does not accept `page_transition_loader:` and raises `ArgumentError`.
+- The default is `false`, and the default page transition is still `:none`, so a page that sets no new slot renders the same HTML as 7.15.0.
+- Set `config.layout_page_transition = :clear` and `config.layout_page_transition_loader = true` for the host spinner. A page that sets `content_for :page_transition, "none"` still omits the loader.
+- Set `content_for :page_transition_loader` or call `recording_studio_page_transition_loader` to replace the spinner on one page. The optional host partial `app/views/recording_studio/_default_layout_page_transition_loader.html.erb` fills the same slot when the page left it blank.
+- `config.layout_page_transition_loader=` accepts only `true` or `false`. Anything else raises `ArgumentError`. `merge!` accepts the same key from `config/recording_studio.yml`.
+- A host layout that copied the default layout and wants the loader passes `page_transition_loader:` and fills `layout.page_transition_loader` only when `page_transition` is `:clear`.
+- The dummy Tailwind entry scans the `v0.5.19` checkout. A host that copied the old `@source` path should point it at that checkout.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7160).
+
 ## [7.15.0] - 2026-12-20
 
 ### Added

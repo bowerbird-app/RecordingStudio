@@ -16,6 +16,7 @@ class LayoutDemoController < ApplicationController
     flash.now[:alert] = "Could not save the page"
     @layout_flash_style = params[:flash_style]
     @layout_page_transition = params[:page_transition]
+    @layout_page_transition_loader = params[:page_transition_loader]
     render :show
   end
 

@@ -381,6 +381,7 @@ Use `RecordingStudio.configure` to access these settings.
 | `layout` / `layout=` | `nil`, `false`, layout name `String`, or a callable | the stored value | Host layout used when a gem's `recording_studio_layout` block returns `nil`. A callable is invoked as `call(controller:)`. `nil` means `RecordingStudio::DEFAULT_LAYOUT`. `false` means no layout. A blank string, a positional callable, or any other value raises `ArgumentError`. |
 | `layout_flash_style` / `layout_flash_style=` | `:toast` or `:inline` | symbol | Default flash treatment in the core layout. `:toast` renders `FlatPack::Flash` as toasts. `:inline` renders in-page notices and alerts. Default `:toast`. A string of either name is stripped and accepted. Anything else raises `ArgumentError`. A page slot `content_for :flash_style` wins. `merge!` accepts the same key. |
 | `layout_page_transition` / `layout_page_transition=` | `:none` or `:clear` | symbol | Default page transition in the core layout. `:none` passes `page_transition: :none` and adds no controller. `:clear` connects `flat-pack--page-transition` on `FlatPack::PageLayout`. Default `:none`. A string of either name is stripped and accepted. Anything else raises `ArgumentError`. A page slot `content_for :page_transition` wins when it is `none` or `clear`. `merge!` accepts the same key. |
+| `layout_page_transition_loader` / `layout_page_transition_loader=` | `true` or `false` | boolean | Default page-transition loader in the core layout. `true` passes `page_transition_loader: true` and shows Flatpack's default spinner, and only when the resolved transition is `:clear`. Default `false`. Anything other than `true` or `false` raises `ArgumentError`. Custom markup from `content_for :page_transition_loader`, `recording_studio_page_transition_loader`, or `recording_studio/_default_layout_page_transition_loader` replaces the spinner. A `:none` transition ignores this setting. `merge!` accepts the same key. |
 | `gate_deny_display` / `gate_deny_display=` | `:auto` or `:page` | symbol | How `recording_studio_deny` answers inside a Turbo frame. `:auto` renders the deny panel in the frame. `:page` asks Turbo to reload the action as a full page, which then redirects. Default `:auto`. A string of either name is stripped and accepted. Anything else raises `ArgumentError`. `details[:display]` on the deny wins when it is `auto` or `page`. `merge!` accepts the same key. |
 | `resolved_layout(controller:, default:)` | `controller:` keyword; optional `default:` | layout name or `false` | Resolves `configuration.layout` for one controller. `nil` (including a callable that returns `nil`) returns `default`, which defaults to `RecordingStudio::DEFAULT_LAYOUT`. `false` is returned as `false`. A positional call raises `ArgumentError`. |
 
@@ -934,6 +935,13 @@ Public layout:
 | --- | --- | --- | --- |
 | `content_for :page_transition, transition` | `"none"` or `"clear"` |  | Sets the page slot. The slot wins over `configuration.layout_page_transition` when the value is `none` or `clear`. Any other value uses that config, which defaults to `:none`. `:clear` connects `flat-pack--page-transition`. `:none` adds nothing. |
 
+### Page transition loader
+
+| Method | Takes | Returns | Why it exists |
+| --- | --- | --- | --- |
+| `recording_studio_page_transition_loader(&block)` | block | `nil` | Writes the block to `content_for :page_transition_loader`. The default layout uses that markup only when the resolved transition is `:clear`. |
+| `content_for :page_transition_loader` | HTML block |  | Same slot, without the helper. The slot wins over `recording_studio/_default_layout_page_transition_loader`. A blank slot and no partial uses `configuration.layout_page_transition_loader`. |
+
 ### Page nav
 
 Flatpack owns the back row and the button group. Recording Studio adds a slot before that row, a slot after it, and a slot on the right. Call these from the view. The layout renders them.
@@ -947,7 +955,7 @@ Flatpack owns the back row and the button group. Recording Studio adds a slot be
 | `recording_studio_page_nav_left_after(&block)` | block | `nil` | Writes the block to `content_for :page_nav_left_after`. |
 | `recording_studio_page_nav_right(&block)` | block | `nil` | Writes the block to `content_for :page_nav_right`. |
 
-The layout is `FlatPack::PageLayout`. `width` comes from `:page_width` and defaults to `:default`. `page_transition` comes from `:page_transition` when that value is `none` or `clear`, otherwise from `configuration.layout_page_transition`, which defaults to `:none`. `top_nav_width`
+The layout is `FlatPack::PageLayout`. `width` comes from `:page_width` and defaults to `:default`. `page_transition` comes from `:page_transition` when that value is `none` or `clear`, otherwise from `configuration.layout_page_transition`, which defaults to `:none`. When that transition is `:clear`, custom loader markup from `:page_transition_loader` or `recording_studio/_default_layout_page_transition_loader` fills `layout.page_transition_loader` and the layout passes `page_transition_loader: false`. Otherwise it passes `page_transition_loader:` from `configuration.layout_page_transition_loader`, which defaults to `false`. When the transition is `:none`, it passes `page_transition_loader: false` and does not fill the slot. `top_nav_width`
 and `content_scroll` stay at their defaults (`:content` and `:below`). When
 `content_for(:background_image)` is present, the layout fills
 `layout.background` with one decorative `image_tag` (`alt=""`, `decoding="async"`, `fetchpriority="low"`, no `loading` attribute).

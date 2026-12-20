@@ -22,6 +22,11 @@ module RecordingStudio
       nil
     end
 
+    def recording_studio_page_transition_loader(&)
+      content_for(:page_transition_loader, &) if block_given?
+      nil
+    end
+
     def recording_studio_seo_description(text)
       content_for(:seo_description, text) if text.present?
       nil

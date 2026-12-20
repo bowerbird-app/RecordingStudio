@@ -14,13 +14,14 @@ or `:page_nav_right`, the layout draws one
 `:page_nav_left` sits before back and close. `:page_nav_left_after` sits
 after them. Page actions and custom right-side HTML sit on the right.
 
-> **Prerequisite:** `flat_pack` >= 0.5.12 is required. The layout renders
-> Flatpack components directly and passes `page_transition:` to
-> `FlatPack::PageLayout`. `flat_pack` is not on RubyGems. The gemspec
-> declares the dependency, and the host Gemfile supplies the git source
-> (`https://github.com/bowerbird-app/flatpack.git`, tag `v0.5.12`). Hosts
-> that still pin a manual `flat_pack/heroicons` importmap entry, or register
-> `flat-pack--icon`, remove both. Icons render on the server.
+> **Prerequisite:** `flat_pack` >= 0.5.19 is required. The layout renders
+> Flatpack components directly and passes `page_transition:` and
+> `page_transition_loader:` to `FlatPack::PageLayout`. `flat_pack` is not
+> on RubyGems. The gemspec declares the dependency, and the host Gemfile
+> supplies the git source (`https://github.com/bowerbird-app/flatpack.git`,
+> tag `v0.5.19`). Hosts that still pin a manual `flat_pack/heroicons`
+> importmap entry, or register `flat-pack--icon`, remove both. Icons
+> render on the server.
 
 ## What it provides
 
@@ -81,6 +82,14 @@ after them. Page actions and custom right-side HTML sit on the right.
   `:clear` to `FlatPack::PageLayout`, which connects
   `flat-pack--page-transition`. `"none"` and the default `:none` add
   nothing. The page slot wins. Any other slot value uses the config.
+- The page-transition loader stays off.
+  `RecordingStudio.configuration.layout_page_transition_loader = true`
+  shows Flatpack's default spinner, and only when the resolved transition
+  is `:clear`. `content_for :page_transition_loader` or
+  `recording_studio_page_transition_loader` replaces that spinner.
+  When the slot is blank, `recording_studio/_default_layout_page_transition_loader`
+  fills it if that partial is on the view path. The slot wins over the
+  partial. A `:none` transition never renders the loader.
 - `<html>` `lang` from `I18n.locale` in BCP 47 form (`pt_BR` becomes `pt-BR`), `dir` from `recording_studio.direction` (`ltr`, `rtl`, or `auto`; anything else is `ltr`), and `data-theme="rounded"`. `recording_studio_html_attributes` returns those attributes. English ships `recording_studio.direction: ltr`.
 - Document title and site-name fallback from
   `RecordingStudio.configuration.app_name`.
@@ -180,6 +189,7 @@ provide the same surroundings.
 | `:page_width` | `recording_studio_page_width` or `content_for :page_width, width` | `FlatPack::PageLayout` `width:` (`:narrow`, `:default`, `:wide`, `:full`) |
 | `:flash_style` | `recording_studio_flash_style` or `content_for :flash_style, "inline"` | `"toast"` or `"inline"`. The page slot wins over `configuration.layout_flash_style`. Any other value uses that config, which defaults to `:toast`. |
 | `:page_transition` | `content_for :page_transition, "clear"` | `"none"` or `"clear"`. The page slot wins over `configuration.layout_page_transition`. Any other value uses that config, which defaults to `:none`. `:clear` connects `flat-pack--page-transition`. `:none` adds nothing. |
+| `:page_transition_loader` | `recording_studio_page_transition_loader` or `content_for :page_transition_loader` | Custom loader markup. Used only when the resolved transition is `:clear`. The slot wins over `recording_studio/_default_layout_page_transition_loader`. A blank slot and no partial uses `configuration.layout_page_transition_loader`, which defaults to `false`. |
 | `:page_nav_left` | `recording_studio_page_nav_left` or `content_for :page_nav_left` | Before the back row in `nav.left` |
 | `:page_nav_left_after` | `recording_studio_page_nav_left_after` or `content_for :page_nav_left_after` | After the back row in `nav.left` |
 | `:page_nav_right` | `recording_studio_page_nav_right` or `content_for :page_nav_right` | Before the button group in `nav.right` |
@@ -223,7 +233,10 @@ Order:
    `:background_image`, `:page_width`, `:flash_style`, and
    `:page_transition` with `recording_studio_layout_content`.
    It also reads `:seo_description`, `:page_nav_left`,
-   `:page_nav_left_after`, and `:page_nav_right`.
+   `:page_nav_left_after`, `:page_nav_right`, and
+   `:page_transition_loader`. When that last slot is blank, it renders
+   `recording_studio/_default_layout_page_transition_loader` if that
+   partial is on the view path.
 4. The page body is placed in the shell.
 5. `app/views/recording_studio/_default_layout_body_end.html.erb` renders
    when that partial is found.
@@ -312,6 +325,7 @@ and close. `recording_studio_page_nav_left` is the slot before that row.
 | Page width | `:default` when `:page_width` is blank. Otherwise `:narrow`, `:default`, `:wide`, or `:full`. |
 | Flash | Toasts when `:flash_style` is blank or `"toast"`, and when `configuration.layout_flash_style` is `:toast`. Inline alerts when the slot or the config is `inline`. An unknown slot value uses the config. An empty flash renders nothing. |
 | Page transition | Off when `:page_transition` is blank or `"none"`, and when `configuration.layout_page_transition` is `:none`. `flat-pack--page-transition` when the slot or the config is `clear`. An unknown slot value uses the config. |
+| Page transition loader | Off when the resolved transition is `:none`, even if the loader config or custom markup is set. When the transition is `:clear`, custom markup from `:page_transition_loader` or the optional partial replaces the spinner. Otherwise `configuration.layout_page_transition_loader` chooses Flatpack's default spinner (`true`) or no loader (`false`, the default). |
 | `og:title` | `:og_title` when present, otherwise the same as `<title>` |
 | `og:site_name` | `RecordingStudio.configuration.app_name` → document title |
 | Back and close | Whatever `flat_pack_page_nav` stored. No call and no `return_to` means no row. Flatpack's own labels apply unless the view passes a tooltip. `:page_nav_left` renders before that row when the slot is set. `:page_nav_left_after` renders after it when that slot is set. |
@@ -479,6 +493,49 @@ end
 `:none` and `:clear` are the only config values. A string of either name
 is accepted. Anything else raises `ArgumentError`. `merge!` accepts
 `layout_page_transition` from `config/recording_studio.yml`.
+
+## Page transition loader
+
+`FlatPack::PageLayout` takes `page_transition_loader:` and a
+`layout.page_transition_loader` slot. The loader is valid only when
+`page_transition` is `:clear`. Flatpack raises `ArgumentError` if the
+flag is `true` or the slot is filled while the transition is `:none`.
+
+The layout therefore fills the loader only when the resolved transition
+is `:clear`:
+
+- Custom markup from `content_for :page_transition_loader` or
+  `recording_studio_page_transition_loader` fills
+  `layout.page_transition_loader`. The layout passes
+  `page_transition_loader: false` because the slot is enough.
+- When that slot is blank, `recording_studio/_default_layout_page_transition_loader`
+  fills it if that partial is on the view path. The page slot wins.
+- When both are blank, the layout passes
+  `page_transition_loader:` from
+  `RecordingStudio.configuration.layout_page_transition_loader`, which
+  starts as `false`. `true` renders Flatpack's default spinner.
+
+```erb
+<% recording_studio_page_transition_loader do %>
+  <p>Still working</p>
+<% end %>
+```
+
+```ruby
+RecordingStudio.configure do |config|
+  config.layout_page_transition = :clear
+  config.layout_page_transition_loader = true
+end
+```
+
+`true` and `false` are the only config values. Anything else raises
+`ArgumentError`. `merge!` accepts `layout_page_transition_loader` from
+`config/recording_studio.yml`.
+
+When the resolved transition is `:none`, the layout passes
+`page_transition_loader: false` and does not fill the slot. A page that
+sets `content_for :page_transition, "none"` stays safe even if the host
+turned the loader on or set custom markup.
 
 ## SEO
 

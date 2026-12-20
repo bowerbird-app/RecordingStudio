@@ -90,6 +90,33 @@ class RecordingStudioTest < Minitest::Test
     assert_equal :clear, configuration.layout_page_transition
   end
 
+  def test_layout_page_transition_loader_defaults_to_false_and_rejects_unknown_values
+    configuration = RecordingStudio::Configuration.new
+
+    assert_equal false, configuration.layout_page_transition_loader
+    assert_equal false, RecordingStudio.configuration.layout_page_transition_loader
+
+    configuration.layout_page_transition_loader = true
+    assert_equal true, configuration.layout_page_transition_loader
+
+    configuration.layout_page_transition_loader = false
+    assert_equal false, configuration.layout_page_transition_loader
+
+    configuration.merge!("layout_page_transition_loader" => true)
+    assert_equal true, configuration.layout_page_transition_loader
+
+    configuration.merge!(layout_page_transition_loader: false)
+    assert_equal false, configuration.layout_page_transition_loader
+
+    error = assert_raises(ArgumentError) { configuration.layout_page_transition_loader = "true" }
+    assert_equal "layout_page_transition_loader must be true or false", error.message
+    assert_equal false, configuration.layout_page_transition_loader
+
+    error = assert_raises(ArgumentError) { configuration.layout_page_transition_loader = nil }
+    assert_equal "layout_page_transition_loader must be true or false", error.message
+    assert_equal false, configuration.layout_page_transition_loader
+  end
+
   def test_layout_configuration_rejects_a_blank_name_and_a_non_callable
     assert_nil RecordingStudio.configuration.layout
 

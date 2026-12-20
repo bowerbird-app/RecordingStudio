@@ -34,6 +34,7 @@ module RecordingStudio
                 :gate_overrides,
                 :layout_flash_style,
                 :layout_page_transition,
+                :layout_page_transition_loader,
                 :gate_deny_display
 
     def initialize # rubocop:disable Metrics/AbcSize
@@ -59,6 +60,7 @@ module RecordingStudio
       @layout = nil
       @layout_flash_style = :toast
       @layout_page_transition = :none
+      @layout_page_transition_loader = false
       @gate_deny_display = :auto
       @default_background_image = RecordingStudio::DEFAULT_BACKGROUND_IMAGE
     end
@@ -84,6 +86,12 @@ module RecordingStudio
       end
 
       @layout_page_transition = transition
+    end
+
+    def layout_page_transition_loader=(value)
+      raise ArgumentError, "layout_page_transition_loader must be true or false" unless [true, false].include?(value)
+
+      @layout_page_transition_loader = value
     end
 
     def layout=(value)
