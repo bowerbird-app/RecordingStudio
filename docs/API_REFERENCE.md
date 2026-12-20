@@ -898,8 +898,13 @@ Public layout:
 | `app/views/recording_studio/_default_layout_before.html.erb` | partial |  | Runs after the page template and before slot reads when the partial is on the view path. Printed output is discarded. `content_for` is kept. Page values are already stored. A later `content_for` appends. |
 | `app/views/recording_studio/_default_layout_body_end.html.erb` | partial |  | Renders after the page layout and before `</body>` when the partial is on the view path. |
 | `content_for :body_end` | block or string |  | Renders after the body-end partial, still inside `<body>`. |
-| `recording_studio_seo_description(text)` | description string | `nil` | Sets `<meta name="description">` and `og:description`. |
-| `recording_studio_layout_content(slot)` | a `content_for` name, such as `:title` | stripped HTML-safe string, or `nil` | Reads a layout slot. `content_for` escapes on store. `strip` would drop that flag and escape the text again, so the helper keeps the stripped value HTML-safe. A blank slot is `nil`. The default layout uses it for `:title`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`. |
+| `recording_studio_seo_description(text)` | description string | `nil` | Sets `<meta name="description">`. `og:description` uses this value unless `:og_description` is set. |
+| `content_for :document_title` | title string |  | Optional `<title>` override. The visible heading stays `:title`. |
+| `content_for :og_title` | title string |  | Optional `og:title`. Blank uses the document title. |
+| `content_for :og_description` | description string |  | Optional `og:description`. Blank uses `:seo_description`. |
+| `content_for :og_type` | type string |  | Optional `og:type`. Blank uses `"website"`. |
+| `content_for :og_url` | URL string |  | Optional `og:url`. Blank uses `request.original_url`. |
+| `recording_studio_layout_content(slot)` | a `content_for` name, such as `:title` | stripped HTML-safe string, or `nil` | Reads a layout slot. `content_for` escapes on store. `strip` would drop that flag and escape the text again, so the helper keeps the stripped value HTML-safe. A blank slot is `nil`. The default layout uses it for `:title`, `:document_title`, `:og_title`, `:og_description`, `:og_type`, `:og_url`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`. |
 
 ### Background
 

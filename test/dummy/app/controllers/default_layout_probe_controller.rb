@@ -35,6 +35,55 @@ class DefaultLayoutProbeController < ApplicationController
     ERB
   end
 
+  def seo
+    render inline: <<~'ERB', layout: true
+      <% content_for :title, "Plain title" %>
+      <% recording_studio_seo_description("Search snippet") %>
+      <p data-recording-studio-main="true">Main content.</p>
+    ERB
+  end
+
+  def seo_overrides
+    render inline: <<~'ERB', layout: true
+      <% content_for :title, "Visible heading" %>
+      <% content_for :document_title, "Browser tab title" %>
+      <% recording_studio_seo_description("Search snippet") %>
+      <% content_for :og_title, "Share title" %>
+      <% content_for :og_description, "Share description" %>
+      <% content_for :og_type, "article" %>
+      <% content_for :og_url, "https://example.test/canonical" %>
+      <p data-recording-studio-main="true">Main content.</p>
+    ERB
+  end
+
+  def document_title
+    render inline: <<~'ERB', layout: true
+      <% content_for :title, "Visible heading" %>
+      <% content_for :document_title, "Browser tab title" %>
+      <p data-recording-studio-main="true">Main content.</p>
+    ERB
+  end
+
+  def seo_punctuation
+    render inline: <<~'ERB', layout: true
+      <% content_for :title, "Visible heading" %>
+      <% content_for :document_title, "  Write it like you'd tell a teammate  " %>
+      <% content_for :og_title, "  She'd ship it & move on  " %>
+      <% content_for :og_description, "  Don't wait & ship  " %>
+      <% content_for :og_type, "  article  " %>
+      <% content_for :og_url, "  https://example.test/you'd?a=1&b=2  " %>
+      <p data-recording-studio-main="true">Main content.</p>
+    ERB
+  end
+
+  def og_description_only
+    render inline: <<~'ERB', layout: true
+      <% content_for :title, "Plain title" %>
+      <% content_for :og_description, "Share description" %>
+      <p data-recording-studio-main="true">Main content.</p>
+    ERB
+  end
+
   def filled
     render inline: <<~'ERB', layout: true
       <% content_for :title, "Page title" %>

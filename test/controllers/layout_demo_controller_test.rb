@@ -467,7 +467,10 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
   end
 
   def assert_layout_content_reads(source)
-    %w[title subtitle background_image page_width flash_style page_transition].each do |slot|
+    %w[
+      title document_title og_title og_description og_type og_url
+      subtitle background_image page_width flash_style page_transition
+    ].each do |slot|
       assert_includes source, "recording_studio_layout_content(:#{slot})"
     end
   end

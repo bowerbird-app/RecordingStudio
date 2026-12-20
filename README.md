@@ -1387,8 +1387,10 @@ RecordingStudioLibrary.configuration.library_layout = "library"
 
 Configure the page from the view:
 
-- `content_for :title` and `content_for :subtitle` — document title and `FlatPack::PageTitle`. The layout reads them with `recording_studio_layout_content`, which strips the slot and keeps it HTML-safe.
-- `recording_studio_layout_content(slot)` — stripped `content_for` for a layout slot, still HTML-safe, or `nil` when blank. Also used for `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`.
+- `content_for :title` and `content_for :subtitle` — visible `FlatPack::PageTitle`. The layout reads them with `recording_studio_layout_content`, which strips the slot and keeps it HTML-safe. `<title>` uses `:title` unless `:document_title` is set.
+- `content_for :document_title` — optional `<title>` override. The visible heading stays `:title`.
+- `content_for :og_title`, `:og_description`, `:og_type`, and `:og_url` — optional Open Graph overrides. Blank slots keep the previous fallbacks.
+- `recording_studio_layout_content(slot)` — stripped `content_for` for a layout slot, still HTML-safe, or `nil` when blank. Also used for `:document_title`, `:og_title`, `:og_description`, `:og_type`, `:og_url`, `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`.
 - `flat_pack_page_nav(round: true, style: :default, ...)` — back and close as two round buttons with `data-fp-style="default"`. The layout renders `flat_pack_page_nav_tag` on the left of `TopNav`.
 - `register_page_nav "Label", path, role: :primary` — page actions. The layout renders one `page_nav_button_group` (`variant: :outlined`, ghost `md` for every role, `collapse: :menu`) on the right of `FlatPack::TopNav::Component.new(padding: :none, size: :lg)`. `PageLayout` uses the default `top_nav_width: :content` and `content_scroll: :below`, so that row shares the content column and sits above the title.
 - `recording_studio_page_nav_left { ... }` — custom HTML in the left slot, before the back row. `content_for :page_nav_left` sets the same slot.
@@ -1397,7 +1399,7 @@ Configure the page from the view:
 - `default_layout_head { ... }` — append content to `<head>`
 - `app/views/recording_studio/_default_layout_before.html.erb` — optional host partial. Runs after the page template and before slot reads. Its output is discarded. `content_for` inside it is kept.
 - `app/views/recording_studio/_default_layout_body_end.html.erb` and `content_for :body_end` — optional markup after the page layout, inside `<body>`. The partial renders first, then the slot.
-- `recording_studio_seo_description(text)` — description and `og:description`
+- `recording_studio_seo_description(text)` — `<meta name="description">`, and `og:description` unless `:og_description` is set
 - `recording_studio_background_image(url)` — decorative image in `FlatPack::PageLayout`'s `background` slot. `content_for :background_image, url` sets the same slot. A blank URL leaves the page without a backdrop.
 - `recording_studio_page_width(width)` — `FlatPack::PageLayout` width. `content_for :page_width, width` sets the same slot. Names are `:narrow`, `:default`, `:wide`, and `:full`. A blank value stays `:default`.
 - `content_for :page_transition, "clear"` — connect `flat-pack--page-transition` on this page. `"none"` leaves it off. The slot wins over `configuration.layout_page_transition` when the value is `none` or `clear`. Any other value uses that config, which defaults to `:none`.

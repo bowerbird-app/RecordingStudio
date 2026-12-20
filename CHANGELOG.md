@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.15.0] - 2026-12-20
+
+### Added
+
+* The default layout reads optional `:document_title`, `:og_title`, `:og_description`, `:og_type`, and `:og_url` slots with `recording_studio_layout_content`. `<title>` uses `:document_title` when that slot is present, otherwise the heading or the app name. `FlatPack::PageTitle` still uses `:title`. `og:title` uses `:og_title` when present, otherwise the document title. `og:description` uses `:og_description` when present, otherwise `:seo_description`. `<meta name="description">` still uses `:seo_description` only. `og:type` uses `:og_type` when present, otherwise `"website"`. `og:url` uses `:og_url` when present, otherwise `request.original_url`. Each tag still renders once. A blank new slot keeps the previous fallback.
+
+### Security
+
+* Development and dummy lockfiles pin `action_text-trix` 2.1.21 and `crass` 1.0.10. Those versions clear GHSA-9r93-g3mq-3hqw, GHSA-gvfx-pgvh-w672, GHSA-cpc4-vxpc-8mf7, and GHSA-r354-rvfx-wqvc.
+
+### Upgrade notes
+
+- No migration.
+- A page that sets none of the new slots renders the same `<title>`, description, and Open Graph tags as 7.14.0.
+- Set `content_for :document_title` when the browser tab should differ from the visible heading. Set `content_for :og_title`, `:og_description`, `:og_type`, or `:og_url` to override that Open Graph tag.
+- A host layout that copied the default layout should read the new slots with `recording_studio_layout_content` so apostrophes and `&` stay unescaped twice.
+- Host apps are unchanged. The gemspec does not pin `action_text-trix` or `crass`.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7150).
+
 ## [7.14.0] - 2026-12-18
 
 ### Added

@@ -27,6 +27,11 @@ Rails.application.routes.draw do
   get :default_layout_probe_filled, to: "default_layout_probe#filled"
   get :default_layout_probe_punctuation, to: "default_layout_probe#punctuation"
   get :default_layout_probe_script_title, to: "default_layout_probe#script_title"
+  get :default_layout_probe_seo, to: "default_layout_probe#seo"
+  get :default_layout_probe_seo_overrides, to: "default_layout_probe#seo_overrides"
+  get :default_layout_probe_document_title, to: "default_layout_probe#document_title"
+  get :default_layout_probe_seo_punctuation, to: "default_layout_probe#seo_punctuation"
+  get :default_layout_probe_og_description_only, to: "default_layout_probe#og_description_only"
   get "gate_deny", to: "gate_deny_demo#show", as: :gate_deny
   match "gate_deny/editor", to: "gate_deny_demo#editor", via: %i[get post patch put delete], as: :gate_deny_editor
   get "gate_deny/plans", to: "gate_deny_demo#plans", as: :gate_deny_plans

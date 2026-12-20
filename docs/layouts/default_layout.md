@@ -54,7 +54,9 @@ after them. Page actions and custom right-side HTML sit on the right.
 - `FlatPack::PageTitle` from `:title` and `:subtitle`. The layout reads those slots with `recording_studio_layout_content`, which strips them and keeps the HTML-safe flag `content_for` set when it escaped the string.
 - The page body via `yield`.
 - `<title>`, optional description, and OpenGraph title, type, url,
-  description, and site name.
+  description, and site name. `:document_title` overrides `<title>`
+  without changing the visible heading. `:og_title`, `:og_description`,
+  `:og_type`, and `:og_url` override those Open Graph tags.
 - `yield :head`, and `recording_studio/_default_layout_head` when that
   partial is on the view path.
 - `recording_studio/_default_layout_before` when that partial is on the
@@ -165,10 +167,15 @@ provide the same surroundings.
 
 | Slot | How views set it | What the layout does |
 | --- | --- | --- |
-| `:title` | `content_for :title` | Document `<title>`, `og:title`, and `FlatPack::PageTitle` |
+| `:title` | `content_for :title` | `FlatPack::PageTitle`. Also `<title>` and `og:title` when the override slots below are blank. |
+| `:document_title` | `content_for :document_title` | Document `<title>` when present. The visible heading stays `:title`. |
+| `:og_title` | `content_for :og_title` | `og:title` when present. Otherwise the document title. |
 | `:subtitle` | `content_for :subtitle` | Page title subtitle |
 | `:head` | `default_layout_head` or `content_for :head` | Rendered in `<head>` |
-| `:seo_description` | `recording_studio_seo_description` | Description and `og:description` |
+| `:seo_description` | `recording_studio_seo_description` | `<meta name="description">`. Also `og:description` when `:og_description` is blank. |
+| `:og_description` | `content_for :og_description` | `og:description` when present. Otherwise `:seo_description`. |
+| `:og_type` | `content_for :og_type` | `og:type` when present. Otherwise `"website"`. |
+| `:og_url` | `content_for :og_url` | `og:url` when present. Otherwise `request.original_url`. |
 | `:background_image` | `recording_studio_background_image` or `content_for :background_image` | Decorative image in `layout.background`. No argument, `true`, `:default`, `"true"`, or `"default"` uses the shared image. A path uses that image. `false`, `nil`, `""`, and `"false"` skip it. |
 | `:page_width` | `recording_studio_page_width` or `content_for :page_width, width` | `FlatPack::PageLayout` `width:` (`:narrow`, `:default`, `:wide`, `:full`) |
 | `:flash_style` | `recording_studio_flash_style` or `content_for :flash_style, "inline"` | `"toast"` or `"inline"`. The page slot wins over `configuration.layout_flash_style`. Any other value uses that config, which defaults to `:toast`. |
@@ -211,10 +218,12 @@ Order:
    that partial is found. The layout discards the partial's own output, so
    it cannot print above `<!DOCTYPE html>`. `content_for` in the partial is
    kept.
-3. The layout reads `:title`, `:subtitle`, `:background_image`,
-   `:page_width`, `:flash_style`, and `:page_transition` with `recording_studio_layout_content`.
-   It also reads `:page_nav_left`, `:page_nav_left_after`, and
-   `:page_nav_right`.
+3. The layout reads `:title`, `:document_title`, `:og_title`,
+   `:og_description`, `:og_type`, `:og_url`, `:subtitle`,
+   `:background_image`, `:page_width`, `:flash_style`, and
+   `:page_transition` with `recording_studio_layout_content`.
+   It also reads `:seo_description`, `:page_nav_left`,
+   `:page_nav_left_after`, and `:page_nav_right`.
 4. The page body is placed in the shell.
 5. `app/views/recording_studio/_default_layout_body_end.html.erb` renders
    when that partial is found.
@@ -226,7 +235,8 @@ The before partial runs after the page, so a later `content_for` appends.
 way: the page HTML, then the partial's HTML. The layout then places the
 combined `:page_nav_right` before the button group.
 
-`:title`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`,
+`:title`, `:document_title`, `:og_title`, `:og_description`, `:og_type`,
+`:og_url`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`,
 and `:page_transition` hold one value. Set one from the before partial only
 when the page left it blank. `content_for :title, "Host", flush: true`
 replaces the page value.
@@ -275,7 +285,7 @@ Recording Studio still provides:
 - `recording_studio_background_image(url = :default)`
 - `recording_studio_page_width(width)`
 - `recording_studio_flash_style(style)`
-- `recording_studio_layout_content(slot)` — `content_for(slot)` stripped, still HTML-safe, or `nil` when blank. The layout uses it for `:title`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`.
+- `recording_studio_layout_content(slot)` — `content_for(slot)` stripped, still HTML-safe, or `nil` when blank. The layout uses it for `:title`, `:document_title`, `:og_title`, `:og_description`, `:og_type`, `:og_url`, `:subtitle`, `:background_image`, `:page_width`, `:flash_style`, and `:page_transition`.
 
 Flatpack provides the page nav:
 
@@ -292,8 +302,8 @@ and close. `recording_studio_page_nav_left` is the slot before that row.
 
 | Piece | Default |
 | --- | --- |
-| Document title | `recording_studio_layout_content(:title)` → `RecordingStudio.configuration.app_name` → `"CHANGE_APP_NAME_IN_DEFAULT_LAYOUT"` |
-| Visible title | `FlatPack::PageTitle` when `:title` is present. `:subtitle` is optional. |
+| Document title | `recording_studio_layout_content(:document_title)` → `recording_studio_layout_content(:title)` → `RecordingStudio.configuration.app_name` → `"CHANGE_APP_NAME_IN_DEFAULT_LAYOUT"` |
+| Visible title | `FlatPack::PageTitle` when `:title` is present. `:subtitle` is optional. `:document_title` does not change this heading. |
 | Language | `lang` from `I18n.locale` in BCP 47 form. `pt_BR` renders `pt-BR`. |
 | Direction | `dir` from `recording_studio.direction`. Allowed values are `ltr`, `rtl`, and `auto`. A missing key or any other value is `ltr`. English ships `ltr`. |
 | Theme | `data-theme="rounded"` |
@@ -302,8 +312,8 @@ and close. `recording_studio_page_nav_left` is the slot before that row.
 | Page width | `:default` when `:page_width` is blank. Otherwise `:narrow`, `:default`, `:wide`, or `:full`. |
 | Flash | Toasts when `:flash_style` is blank or `"toast"`, and when `configuration.layout_flash_style` is `:toast`. Inline alerts when the slot or the config is `inline`. An unknown slot value uses the config. An empty flash renders nothing. |
 | Page transition | Off when `:page_transition` is blank or `"none"`, and when `configuration.layout_page_transition` is `:none`. `flat-pack--page-transition` when the slot or the config is `clear`. An unknown slot value uses the config. |
-| `og:title` | Same as `<title>` |
-| `og:site_name` | `RecordingStudio.configuration.app_name` → page title |
+| `og:title` | `:og_title` when present, otherwise the same as `<title>` |
+| `og:site_name` | `RecordingStudio.configuration.app_name` → document title |
 | Back and close | Whatever `flat_pack_page_nav` stored. No call and no `return_to` means no row. Flatpack's own labels apply unless the view passes a tooltip. `:page_nav_left` renders before that row when the slot is set. `:page_nav_left_after` renders after it when that slot is set. |
 | Page actions | One button group when the default bucket has entries. `overflow: true` parks that entry in the group's More menu. The phone menu lists every entry once. `:page_nav_right` renders before the group when that slot is set. |
 
@@ -474,15 +484,24 @@ is accepted. Anything else raises `ArgumentError`. `merge!` accepts
 
 | Tag | Source |
 | --- | --- |
-| `og:title` | Same fallback chain as `<title>` |
-| `og:type` | `"website"` |
-| `og:url` | `request.original_url` |
-| `og:description` | `content_for(:seo_description)` when present |
-| `og:site_name` | `RecordingStudio.configuration.app_name` → page title |
+| `<title>` | `recording_studio_layout_content(:document_title)` → heading → app name |
+| `og:title` | `recording_studio_layout_content(:og_title)` → document title |
+| `og:type` | `recording_studio_layout_content(:og_type)` → `"website"` |
+| `og:url` | `recording_studio_layout_content(:og_url)` → `request.original_url` |
+| `og:description` | `recording_studio_layout_content(:og_description)` → `content_for(:seo_description)` when present |
+| `og:site_name` | `RecordingStudio.configuration.app_name` → document title |
 | `<meta name="description">` | `content_for(:seo_description)` when present |
 
+The layout reads the new slots with `recording_studio_layout_content`, so a value from `content_for` stays HTML-safe and is not escaped twice. Each tag renders once. A page that sets none of `:document_title`, `:og_title`, `:og_description`, `:og_type`, and `:og_url` keeps the previous output.
+
 ```erb
+<% content_for :title, "Field notes" %>
+<% content_for :document_title, "Field notes · Studio" %>
 <% recording_studio_seo_description("Workspaces overview for your team") %>
+<% content_for :og_title, "Packing list for the next shoot" %>
+<% content_for :og_description, "A short share description" %>
+<% content_for :og_type, "article" %>
+<% content_for :og_url, "https://example.test/notes" %>
 ```
 
 A gem can ship `app/views/recording_studio/_default_layout_head.html.erb`.
