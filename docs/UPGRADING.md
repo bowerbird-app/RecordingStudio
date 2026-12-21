@@ -1,5 +1,15 @@
 # Upgrade Guide
 
+## Upgrading To 7.16.1
+
+No migration for recordings.
+
+The default layout passes `class: "fp-on-backdrop"` to `FlatPack::PageTitle`. Flatpack applies `--backdrop-content-color` and `--backdrop-muted-content-color` only inside `[data-flat-pack-layout-background]`. A page with no backdrop keeps the surface heading colours.
+
+`FlatPack::TopNav` does not get `fp-on-backdrop`. The layout's `page_buttons` render `:ghost` actions inside an `:outlined` group with a surface fill. Putting the class on the bar would set `--button-ghost-text-color` to the backdrop colour and wash those buttons out.
+
+A host layout that copied `app/views/recording_studio/shared/_default_layout.html.erb` should pass the same class to `FlatPack::PageTitle` and leave `TopNav` unchanged.
+
 ## Upgrading To 7.16.0
 
 No migration for recordings.

@@ -121,7 +121,7 @@
       <% end %>
       <% page_body = capture do %>
         <% if heading %>
-          <%= render FlatPack::PageTitle::Component.new(title: heading, subtitle: subtitle) %>
+          <%= render FlatPack::PageTitle::Component.new(title: heading, subtitle: subtitle, class: "fp-on-backdrop") %>
         <% end %>
         <%= yield %>
       <% end %>

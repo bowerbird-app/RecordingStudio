@@ -21,7 +21,7 @@ class FlatPackDependencyTest < ActiveSupport::TestCase
   test "resolved flat_pack and view_component match this checkout" do
     root = RecordingStudio::Engine.root
 
-    assert_equal "7.16.0", RecordingStudio::VERSION
+    assert_equal "7.16.1", RecordingStudio::VERSION
     assert_includes File.read(root.join("Gemfile.lock")), "recording_studio (#{RecordingStudio::VERSION})"
     assert_includes File.read(root.join("test/dummy/Gemfile.lock")), "recording_studio (#{RecordingStudio::VERSION})"
     assert_equal "0.5.19", FlatPack::VERSION

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.16.1] - 2026-12-21
+
+### Fixed
+
+* The default layout passes `class: "fp-on-backdrop"` to `FlatPack::PageTitle`. Over a blurred backdrop the heading and subtitle use `--backdrop-content-color` and `--backdrop-muted-content-color`. Without a backdrop the class does nothing. `FlatPack::TopNav` does not get the class, so ghost buttons in the outlined page-action group keep `--button-ghost-text-color`.
+
+### Upgrade notes
+
+- No migration.
+- A page with no backdrop keeps the same heading colours. A page with a backdrop now reads the title and subtitle against the wash.
+- A host layout that copied `app/views/recording_studio/shared/_default_layout.html.erb` should pass `class: "fp-on-backdrop"` to `FlatPack::PageTitle`. Leave `FlatPack::TopNav` without that class.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7161).
+
 ## [7.16.0] - 2026-12-20
 
 ### Added
