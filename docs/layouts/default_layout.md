@@ -52,7 +52,7 @@ after them. Page actions and custom right-side HTML sit on the right.
 - `TopNav` uses `size: :lg` (`data-fp-top-nav-size="lg"`). It does not fold.
   Below 768px the button group is the only phone menu. Back and close stay
   visible. Omit `menu_label`, so the trigger is the bars glyph.
-- `FlatPack::PageTitle` from `:title` and `:subtitle`. The layout reads those slots with `recording_studio_layout_content`, which strips them and keeps the HTML-safe flag `content_for` set when it escaped the string.
+- `FlatPack::PageTitle` from `:title` and `:subtitle`, with `class: "fp-on-backdrop"`. The layout reads those slots with `recording_studio_layout_content`, which strips them and keeps the HTML-safe flag `content_for` set when it escaped the string. `.fp-on-backdrop` recolours the heading and subtitle only inside `[data-flat-pack-layout-background]`. Without a backdrop the class does nothing. `TopNav` does not get that class: the outlined page-action group keeps its surface fill, and ghost labels stay on `--button-ghost-text-color`.
 - The page body via `yield`.
 - `<title>`, optional description, and OpenGraph title, type, url,
   description, and site name. `:document_title` overrides `<title>`
@@ -316,7 +316,7 @@ and close. `recording_studio_page_nav_left` is the slot before that row.
 | Piece | Default |
 | --- | --- |
 | Document title | `recording_studio_layout_content(:document_title)` → `recording_studio_layout_content(:title)` → `RecordingStudio.configuration.app_name` → `"CHANGE_APP_NAME_IN_DEFAULT_LAYOUT"` |
-| Visible title | `FlatPack::PageTitle` when `:title` is present. `:subtitle` is optional. `:document_title` does not change this heading. |
+| Visible title | `FlatPack::PageTitle` with `class: "fp-on-backdrop"` when `:title` is present. `:subtitle` is optional. `:document_title` does not change this heading. Over a backdrop the heading and subtitle use the backdrop content colours. |
 | Language | `lang` from `I18n.locale` in BCP 47 form. `pt_BR` renders `pt-BR`. |
 | Direction | `dir` from `recording_studio.direction`. Allowed values are `ltr`, `rtl`, and `auto`. A missing key or any other value is `ltr`. English ships `ltr`. |
 | Theme | `data-theme="rounded"` |
@@ -416,6 +416,7 @@ The image uses `object-fit: cover`.
 `decoding="async"` decodes the image off the main thread.
 `fetchpriority="low"` fetches the backdrop after text and controls.
 Flatpack blurs the image and lays a tint over it.
+`FlatPack::PageTitle` carries `fp-on-backdrop`, so the heading and subtitle switch to `--backdrop-content-color` and `--backdrop-muted-content-color` over that wash. `TopNav` does not carry the class.
 A blank slot skips the backdrop.
 
 ## Page width

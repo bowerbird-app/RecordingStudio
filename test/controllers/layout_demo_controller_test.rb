@@ -123,7 +123,7 @@ class LayoutDemoControllerTest < ActionDispatch::IntegrationTest
       "FlatPack::PageLayout::Component", "width: page_width", "page_transition: page_transition",
       "layout.background",
       'alt: ""', 'decoding: "async"', 'fetchpriority: "low"',
-      "FlatPack::TopNav::Component", "FlatPack::PageTitle::Component", "FlatPack::Flash::Component",
+      "FlatPack::TopNav::Component", "FlatPack::PageTitle::Component", 'class: "fp-on-backdrop"', "FlatPack::Flash::Component",
       "flat_pack/variables", "flat_pack/application", "flat_pack/rich_text",
       "<html <%= recording_studio_html_attributes %>>"
     ]
