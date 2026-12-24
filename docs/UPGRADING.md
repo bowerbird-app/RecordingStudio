@@ -19,6 +19,8 @@ A host layout that copied `app/views/recording_studio/shared/_default_layout.htm
 <% end %>
 ```
 
+Development and dummy lockfiles pin `bootsnap` 1.27.1 and `rdoc` 8.2.0. The dummy lockfile pins `kamal` 2.13.0. That clears GHSA-g89x-j74c-fw84, GHSA-4php-9m4f-pxp7, GHSA-f2h7-gh53-jh39, and GHSA-r7hm-9qmr-qfh4. A host lock still on the older versions should take the same bump.
+
 ## Upgrading To 7.16.1
 
 No migration for recordings.
