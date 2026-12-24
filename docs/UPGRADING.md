@@ -1,5 +1,26 @@
 # Upgrade Guide
 
+## Upgrading To 7.16.2
+
+No migration for recordings.
+
+The default layout renders `publishable_document_security_tags` when that helper is defined. Recording Studio Publishable defines the helper and returns an empty string on a public HTTP-cached page, so the document omits `csrf-token` and `csp-nonce`. On other pages the helper returns the usual CSRF and CSP tags.
+
+A host that does not define the helper keeps `csrf_meta_tags` and `csp_meta_tag`.
+
+A host layout that copied `app/views/recording_studio/shared/_default_layout.html.erb` and wants the same public-cache behaviour should use the same check:
+
+```erb
+<% if respond_to?(:publishable_document_security_tags) %>
+  <%= publishable_document_security_tags %>
+<% else %>
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+<% end %>
+```
+
+Development and dummy lockfiles pin `bootsnap` 1.27.1 and `rdoc` 8.2.0. The dummy lockfile pins `kamal` 2.13.0. That clears GHSA-g89x-j74c-fw84, GHSA-4php-9m4f-pxp7, GHSA-f2h7-gh53-jh39, and GHSA-r7hm-9qmr-qfh4. A host lock still on the older versions should take the same bump.
+
 ## Upgrading To 7.16.1
 
 No migration for recordings.

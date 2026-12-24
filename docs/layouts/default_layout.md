@@ -70,6 +70,7 @@ after them. Page actions and custom right-side HTML sit on the right.
   `flat_pack/rich_text`, then the host Tailwind sheet, plus the importmap
   when the host defines `javascript_importmap_tags`.
 - Viewport meta `width=device-width,initial-scale=1,viewport-fit=cover`.
+- CSRF and CSP meta tags. When `publishable_document_security_tags` is defined, the layout renders that helper so Recording Studio Publishable can omit the tags on a public HTTP-cached page. When the helper is not defined, the layout renders `csrf_meta_tags` and `csp_meta_tag`.
 - Flash uses `FlatPack::Flash`. The default is toasts. A toast region
   holds the notice and the alert, and each toast dismisses after 5 seconds.
   `content_for :flash_style, "inline"` or
