@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.16.2] - 2026-12-24
+
+### Changed
+
+* The default layout renders `publishable_document_security_tags` when that helper is defined. Recording Studio Publishable uses it to omit CSRF and CSP meta tags on a public HTTP-cached page. When the helper is not defined, the layout still renders `csrf_meta_tags` and `csp_meta_tag`.
+
+### Upgrade notes
+
+- No migration.
+- A host that does not define `publishable_document_security_tags` keeps the same CSRF and CSP meta tags.
+- A host layout that copied `app/views/recording_studio/shared/_default_layout.html.erb` and wants the same public-cache behaviour should render `publishable_document_security_tags` when that helper is defined, and keep `csrf_meta_tags` plus `csp_meta_tag` otherwise.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7162).
+
 ## [7.16.1] - 2026-12-21
 
 ### Fixed

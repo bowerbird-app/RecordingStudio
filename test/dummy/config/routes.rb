@@ -33,6 +33,7 @@ Rails.application.routes.draw do
   get :default_layout_probe_seo_punctuation, to: "default_layout_probe#seo_punctuation"
   get :default_layout_probe_og_description_only, to: "default_layout_probe#og_description_only"
   get :default_layout_probe_loader, to: "default_layout_probe#loader"
+  get :default_layout_publishable_probe, to: "default_layout_publishable_probe#show"
   get "gate_deny", to: "gate_deny_demo#show", as: :gate_deny
   match "gate_deny/editor", to: "gate_deny_demo#editor", via: %i[get post patch put delete], as: :gate_deny_editor
   get "gate_deny/plans", to: "gate_deny_demo#plans", as: :gate_deny_plans
