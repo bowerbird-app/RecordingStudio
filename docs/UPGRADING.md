@@ -4,7 +4,7 @@
 
 No migration for recordings.
 
-Development and dummy Gemfiles pin `flat_pack` `~> 0.5` at tag `v0.5.42`. The gemspec floor stays `>= 0.5.19`. RecordingStudio's own code is unchanged, but hosts that take `flat_pack` 0.5.42 get its visual changes. The default layout's top bar (`flat_pack` `_default_layout.html.erb`) swaps the hairline border for an 18px fade; set `--top-nav-fade-height: 0` to keep a hard edge. There are also minor Escape-key, modal navigation and card style changes. Hosts should rebuild Tailwind after updating.
+Development and dummy Gemfiles pin `flat_pack` `~> 0.5` at tag `v0.5.42`. The gemspec floor stays `>= 0.5.19`. RecordingStudio's own code is unchanged, but hosts that take `flat_pack` 0.5.42 get its visual changes. RecordingStudio's default layout (`app/views/recording_studio/shared/_default_layout.html.erb`) shows an 18px fade on the top bar in place of the hairline border because of `flat_pack` 0.5.42's styles; set `--top-nav-fade-height: 0` to keep a hard edge. There are also minor Escape-key, modal navigation and card style changes. Hosts should rebuild Tailwind after updating.
 
 ```ruby
 gem "flat_pack", "~> 0.5", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.42"
