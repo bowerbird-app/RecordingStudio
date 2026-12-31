@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-* Development and dummy lockfiles move `flat_pack` to tag `v0.5.42`. There is no runtime change. The gemspec floor stays `flat_pack >= 0.5.19`.
+* Development and dummy lockfiles move `flat_pack` to tag `v0.5.42`. RecordingStudio's own code is unchanged, but hosts that take `flat_pack` 0.5.42 get its visual changes. The default layout's top bar (`flat_pack` `_default_layout.html.erb`) swaps the hairline border for an 18px fade; set `--top-nav-fade-height: 0` to keep a hard edge. There are also minor Escape-key, modal navigation and card style changes. Hosts should rebuild Tailwind after updating. The gemspec floor stays `flat_pack >= 0.5.19`.
 
 ### Upgrade notes
 
