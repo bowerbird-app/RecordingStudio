@@ -1341,7 +1341,7 @@ PostgreSQL on each boot. Rebuild with Draft off to load a new pack. See
 RubyGems. The gemspec declares it, and the Gemfile supplies the git source:
 
 ```ruby
-gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.19"
+gem "flat_pack", "~> 0.5", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.42"
 ```
 
 `PageLayout` `page_transition:` landed in 0.5.12. `page_transition_loader:`

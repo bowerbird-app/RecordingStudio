@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.17.0] - 2026-12-31
+
+### Changed
+
+* Development and dummy lockfiles move `flat_pack` to tag `v0.5.42`. There is no runtime change. The gemspec floor stays `flat_pack >= 0.5.19`.
+
+### Upgrade notes
+
+- No migration.
+- Development and dummy Gemfiles pin `flat_pack` `~> 0.5` at tag `v0.5.42`. Hosts that already meet `>= 0.5.19` keep the same runtime API.
+- See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-7170).
+
 ## [7.16.2] - 2026-12-24
 
 ### Changed
