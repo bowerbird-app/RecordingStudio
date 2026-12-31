@@ -19,7 +19,7 @@ after them. Page actions and custom right-side HTML sit on the right.
 > `page_transition_loader:` to `FlatPack::PageLayout`. `flat_pack` is not
 > on RubyGems. The gemspec declares the dependency, and the host Gemfile
 > supplies the git source (`https://github.com/bowerbird-app/flatpack.git`,
-> tag `v0.5.19`). Hosts that still pin a manual `flat_pack/heroicons`
+> tag `v0.5.42`). Hosts that still pin a manual `flat_pack/heroicons`
 > importmap entry, or register `flat-pack--icon`, remove both. Icons
 > render on the server.
 

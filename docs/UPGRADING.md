@@ -1,5 +1,19 @@
 # Upgrade Guide
 
+## Upgrading To 7.17.0
+
+No migration for recordings.
+
+Development and dummy Gemfiles pin `flat_pack` `~> 0.5` at tag `v0.5.42`. The gemspec floor stays `>= 0.5.19`. RecordingStudio's own code is unchanged, but hosts that take `flat_pack` 0.5.42 get its visual changes. RecordingStudio's default layout (`app/views/recording_studio/shared/_default_layout.html.erb`) shows an 18px fade on the top bar in place of the hairline border because of `flat_pack` 0.5.42's styles; set `--top-nav-fade-height: 0` to keep a hard edge. There are also minor Escape-key, modal navigation and card style changes. Hosts should rebuild Tailwind after updating.
+
+```ruby
+gem "flat_pack", "~> 0.5", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.42"
+```
+
+Then `bundle lock --conservative --update flat_pack`, then `bundle install`.
+
+The dummy Tailwind entry scans the `v0.5.42` checkout. A host that copied the old `@source` path should point it at that checkout.
+
 ## Upgrading To 7.16.2
 
 No migration for recordings.
@@ -2197,7 +2211,7 @@ the right. The bar shares the column and sits above the title. `<html>` is
 `data-theme="rounded"`.
 
 `flat_pack` >= 0.5.19 is required. It is not on RubyGems. The development
-Gemfile pins `https://github.com/bowerbird-app/flatpack.git` tag `v0.5.19`.
+Gemfile pins `https://github.com/bowerbird-app/flatpack.git` tag `v0.5.42`.
 `PageLayout` takes `page_transition:` (`:none` or `:clear`) and
 `page_transition_loader:` (`true` or `false`). The default layout reads
 `content_for :page_transition` and falls back to

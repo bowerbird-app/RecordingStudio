@@ -9,7 +9,7 @@ gem "puma"
 gem "sprockets-rails"
 
 # flat_pack is not published on RubyGems. The gemspec depends on it; this line is the git source.
-gem "flat_pack", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.19"
+gem "flat_pack", "~> 0.5", git: "https://github.com/bowerbird-app/flatpack.git", tag: "v0.5.42"
 
 group :development, :test do
   gem "bootsnap", require: false
